@@ -1,7 +1,7 @@
 # SupertuxON — Especificação funcional do Local Co-op
 
 **Revisão:** 0.1 — 23/12/2026  
-**Status:** proposta inicial, sujeita à validação em jogo e decisões do projeto.  
+**Status:** referência histórica; escopo de alterações multiplayer suspenso após o teste do desenvolvedor. O foco atual é [personagens selecionáveis](CHARACTERS_SPECIFICATION.md). Preservar o multiplayer existente; os requisitos e propostas abaixo não são compromissos da etapa atual.  
 **Base:** SuperTux 0.7.0, commit `01113f60a5935d922714a4b76c1dae11f1608873`.  
 **Branch:** `feature/local-coop`.  
 **Documento técnico associado:** [ARCHITECTURE.md](ARCHITECTURE.md).
