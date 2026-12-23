@@ -1,0 +1,78 @@
+# SupertuxON — Personagens jogáveis e seleção
+
+**Revisão:** 0.1 — proposta de arquitetura  
+**Status:** novo foco do projeto. O desenvolvedor compilou e executou o jogo no Windows e relatou que o multiplayer local já satisfaz suas expectativas. Preservar o comportamento multiplayer existente. Não há, nesta etapa, requisito de modificar câmera, limite de jogadores, controles, colisões, progressão ou regras de respawn.
+
+## 1. Objetivo
+
+Permitir que cada jogador escolha seu personagem independentemente, incluindo o Tux original e novos personagens criados com arte própria. O jogador continua sendo a classe `Player`; a identidade do personagem é uma entidade de dados distinta. A primeira implementação deve preservar física e habilidades existentes até que o design de personagens determine explicitamente outra estratégia.
+
+## 2. Evidências do código
+
+- `src/object/player.cpp:160–165`: o construtor instancia `MovingSprite` com o caminho fixo `images/creatures/tux/tux.sprite`; usa o ID para obter seu controlador.
+- `src/object/player.cpp:130–134`: dimensões físicas do Tux são constantes; não confundir tamanho da imagem com hitbox. `Player::draw()` seleciona os nomes de ações conforme estado, bônus e direção e aplica cor por power-up. Parte das ações é usada também para determinar a conclusão da animação.
+- `src/object/moving_sprite.cpp:187–194`: `change_sprite` troca o sprite e atualiza a hitbox, o que exige cautela durante uma partida.
+- `src/sprite/sprite_data.cpp` / `sprite_manager.cpp`: carregamento de definições `.sprite`, imagens, regiões e ações espelhadas.
+- `data/images/creatures/tux/tux.sprite`: 266 nomes de ações distintos; 287 caminhos PNG distintos (140 de small, 138 de big, 1 de earth e 8 de cutscene). Contagem de referências textuais, não de quantidade de arquivos existentes nem de todos os recursos do jogo. A definição reúne seis estados principais: small, big, fire, ice, air e earth, com transições e ações especiais.
+- `src/supertux/menu/multiplayer_player_menu.cpp`: menu existente por ID de jogador, lugar possível para incluir edição de personagem.
+- `src/supertux/gameconfig.cpp/.hpp`: configurações persistentes; avaliar armazenamento por slot do jogador, com default/fallback para Tux e compatibilidade com configurações antigas.
+- `src/supertux/level.cpp` e `game_session.cpp`: pontos de criação normal e entrada de novo jogador em sessão.
+- `src/supertux/player_status.cpp/.hpp`: bônus e bolsas individuais; não utilizar identidade visual como substituto de `BonusType`.
+- `src/worldmap/tux.cpp`: avatar do mapa tem sprite independente, escolhido pelo save e por objetos SpriteChange. Não modificar esse sistema automaticamente.
+- Scripts legados podem referenciar `Tux`, `Tux2` e IDs atuais. Não renomear objetos de script com o nome do personagem selecionado.
+
+## 3. Arquitetura proposta
+
+```mermaid
+flowchart TD
+  Menu[Seleção de personagem] --> Pref[Preferência por slot/ID]
+  Catalog[Catálogo de personagens] --> Pref
+  Pref --> Player[Player]
+  Catalog --> Player
+  Player --> Sprite[Sprite e animações]
+  Controller[Controller independente] --> Player
+  Player --> Physics[Física e colisão atuais]
+  Player --> Status[Power-ups e estado atual]
+```
+
+Definição conceitual de personagem: ID estável independente de tradução e nome de objeto; nome de exibição; caminho de definição de sprite; imagem de seleção; metadados opcionais (proposta). Preferir catálogo centralizado e validação, sem hardcodes espalhados. Começar com Tux como default e adicionar novo personagem original apenas após a arte demonstrar cobertura das ações necessárias.
+
+Não confundir `player_id` (slot/controlador), UID (objeto) e `character_id` (identidade selecionada). Personagens podem ser escolhidos independentemente. A política sobre duplicidade da escolha, persistência por perfil, alteração durante gameplay, habilidades distintas e localização da interface está pendente de design.
+
+## 4. Contrato de animação e arte
+
+- As definições devem seguir o formato `supertux-sprite` já suportado pelo motor e incluir nomes exigidos pela máquina de estados existente.
+- Ações de andar, correr, pular, cair, nadar, escalar, deslizar, pegar objetos, agachar, rastejar, girar, morrer, idle, transformação e estados de power-up precisam de cobertura funcional.
+- O Tux original contém espelhamento e reutilização de frames. Não é obrigatório criar 266 animações do zero; uma ação válida pode reutilizar uma sequência compatível quando isso respeita a semântica do estado e sua duração. Ações que controlam transições devem terminar corretamente.
+- Manter âncora e dimensões físicas compatíveis enquanto a física for compartilhada. Verificar que tamanho visual e hitbox não divergem de forma prejudicial.
+- Arte e silhueta de novos personagens originais; manter compatibilidade estética com o universo sem copiar personagens de outros jogos. Nenhum recurso externo sem autorização/licença.
+- Verificar cores de power-up, pedra, efeitos de dano, transparência, espelhamento e sobreposição de número de jogador.
+
+## 5. Sequência sugerida
+
+1. Definir conceito e visual do primeiro personagem, política de habilidades e UX da seleção.
+2. Implementar registro de personagens e seleção por jogador; Tux como fallback. Preservar saves antigos e APIs de script.
+3. Criar primeiro pacote original com conjunto mínimo de ações para teste. Validar a cobertura completa antes de expor como personagem final.
+4. Integrar seleção nos menus escolhidos, incluindo solo e multiplayer. Resolver quando aplicar a mudança: preferencialmente na próxima criação de Player em fase; mudança em fase exige preservar ação, posição, direção, hitbox e estado.
+5. Testar os estados de ambos os personagens, reprodução de animações, entrada/saída, morte e renascimento, mudanças de setor, scripts, power-ups, checkpoint e save.
+6. Repetir o processo para os próximos personagens sem duplicar código da entidade Player.
+
+## 6. Critérios de aceite iniciais
+
+- Tux continua funcionando com aparência, animações e física originais após introduzir o catálogo.
+- P1 e P2 podem ter personagens distintos sem alterar o controle de cada um.
+- O personagem escolhido mantém sua identidade quando recolhe itens, morre e renasce, muda de setor e inicia outra fase.
+- O jogo não trava nem usa sprite inválido ao carregar configuração antiga, ID inexistente ou recursos ausentes. Fallback claro para Tux.
+- Ações necessárias ao gameplay têm cobertura validada; nenhuma transição depende de animação ausente.
+- O comportamento multiplayer original permanece intacto e não são introduzidos novos limites de participação.
+
+## 7. Decisões em aberto
+
+- Personagens: nomes, espécies, conceito visual, proporção e paleta.
+- Física: idêntica ao Tux ou diferenças intencionais por personagem.
+- UX: selecionar antes da partida, no menu individual multiplayer ou em ambos.
+- Duplicidade: permitir dois jogadores selecionando o mesmo personagem?
+- Persistência: por slot da configuração, por perfil/save ou apenas por sessão.
+- Escopo de mapa-múndi, sons e cutscenes: manter originais no protótipo ou produzir recursos próprios.
+
+Esta especificação é uma proposta técnica, não implementação. Nenhum arquivo de gameplay ou de arte foi editado.
