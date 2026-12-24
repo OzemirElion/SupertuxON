@@ -1,4 +1,4 @@
-# SupertuxON Sprite Studio
+# SupertuxON Sprite Studio 2.0
 
 Editor independente de animações para arquivos reais `.sprite` do SuperTuxON.
 Não precisa compilar ou executar o jogo para editar as sprites.
@@ -76,3 +76,75 @@ O editor foi desenvolvido e testado no Linux sem display: o modelo foi
 validado com fixtures e com as 266 ações de Puff, incluindo todos os quadros
 referenciados. O executável e a interface visual ainda precisam ser
 validados em uma sessão gráfica do Windows.
+
+
+## Rig 2D — nova área de produção (primeira versão)
+
+O botão **Rig 2D** abre um editor independente da janela tradicional. O projeto
+de rig (.rig.json) é autocontido: as camadas PNG são armazenadas nele, sem
+copiar/alterar o arquivo .sprite de origem. Toda a renderização é local, sem
+serviços de geração de imagens e sem novas dependências.
+
+### Montagem do modelo
+
+1. Abra o `puff.sprite` no editor principal e selecione um quadro de arte
+   do personagem. Na janela Rig 2D, escolha **Recortar quadro aberto** para
+   isolar uma parte com um polígono, ou **Importar PNG** para uma camada
+   transparente que já foi preparada. Use partes da arte própria do Puff,
+   e não da referência. Repita para torso, cabeça, asas, pernas e pés.
+2. Os recortes mantêm a posição original no canvas. PNGs independentes
+   começam no centro. Edite o pivot (coordenadas da peça), X/Y e ângulo
+   de repouso, e selecione a camada-pai. Ao aplicar um novo pai/pivot,
+   o programa preserva a pose de montagem (não os keyframes existentes).
+   A lista de camadas segue ordem fundo → frente.
+3. Defina tela e hitbox. Para Small Puff, o padrão é 64 × 64 e
+   (16, 26, 32, 32). Para outras formas, ajuste os valores conforme a
+   dimensão real dos PNGs. A linha horizontal representa a base da hitbox.
+4. Salve o projeto .rig.json antes de começar a animar.
+
+O recorte por polígono é uma ferramenta de preparação, não segmentação
+automática. Partes sobrepostas/ocultas podem precisar de retoques manuais em
+um editor gráfico para evitar buracos quando as articulações se afastarem.
+A arte mestre pronta do Puff **ainda não está incluída** nesta versão.
+
+### Animação e comparação
+
+- Crie uma ação ou duplique outra. Na aba de montagem, os deslocamentos
+  de keyframes não são aplicados. Em **Animar**, selecione um quadro e uma
+  camada. Edite X/Y, ângulo em graus (positivo = horário), opacidade
+  (0–1), ou arraste o pivot. Grave o keyframe. As coordenadas da pose
+  são deslocamentos locais somados à montagem; filhos acompanham os pais.
+- A timeline mostra losangos nos quadros-chave da camada selecionada.
+  A linha laranja indica o quadro de retorno, indexado a partir de 1.
+  Interpolação linear de posição/opacidade e pelo menor arco de rotação;
+  na parte repetida da ação, interpola também a volta ao início do ciclo.
+  Para uma ação finita de uma repetição, mantém a pose final.
+- Abra `data/images/creatures/tux/tux.sprite` como **referência** e
+  selecione a ação. Compare por fase do movimento ou por tempo de
+  reprodução. **Usar tempos** copia FPS, número de entradas, retorno
+  e repetições para a ação do rig, sem copiar imagens ou keyframes.
+  Se houver keyframes fora do novo intervalo, a alteração é recusada.
+- A referência permanece somente leitura. Use-a para estudar cadência,
+  fase de apoio dos pés e coordenação dos membros. Crie poses do Puff
+  próprias, com sua anatomia. A montagem não usa captura automática
+  de movimento, inverse kinematics, deformação de malha ou retopologia.
+  Ajuste os contatos e as poses manualmente.
+- Desfazer/refazer registra alterações do projeto; exportações e projetos
+  gravados não são apagados automaticamente.
+
+### Exportação
+
+**Exportar .sprite** gera uma nova subpasta com um PNG RGBA por quadro,
+`animation.sprite` e, opcionalmente, uma ação espelhada `-left`.
+O editor alerta se partes podem ultrapassar o canvas (estimativa conservadora)
+e rejeita quadros completamente vazios. A subpasta deve ser nova; o
+`puff.sprite` principal não é modificado. Abra o resultado na janela
+tradicional para inspecioná-lo e, depois de aprovar, incorpore os quadros
+à ação correspondente. A incorporação automática ao personagem e o
+modelo mestre articulado final são próximas etapas.
+
+Teste do núcleo: hierarquia, posição/rotação, pivôs e reparenting,
+opacidade, interpolação, loops, recortes, projeto JSON e reabertura de
+arquivos exportados com SpriteDocument. Os testes não substituem a
+validação da interface gráfica no Windows nem a qualidade da animação
+no jogo.

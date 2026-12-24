@@ -6,12 +6,14 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from PIL import Image, ImageTk
 from sprite_model import SpriteDocument, SpriteError, ClippingError, Frame
+from rig_studio import RigWindow
 
 
 class Studio(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("SupertuxON Sprite Studio")
+        self.title("SupertuxON Sprite Studio 2.0")
+        self.rig_window = None
         self.geometry("1250x790")
         self.minsize(1000, 650)
         self.doc = None
@@ -59,7 +61,8 @@ class Studio(tk.Tk):
         bar = ttk.Frame(self, padding=8)
         bar.pack(fill="x")
         for text, cb in (("Abrir .sprite", self.open), ("Salvar", self.save),
-                         ("Salvar cópia", self.save_as), ("Desfazer", self.undo), ("Refazer", self.redo)):
+                         ("Salvar cópia", self.save_as), ("Desfazer", self.undo), ("Refazer", self.redo),
+                         ("Rig 2D", self.open_rig)):
             self.button(bar, text, cb)
         ttk.Label(bar, textvariable=self.status, anchor="e").pack(side="right", fill="x", expand=True, padx=8)
         body = ttk.Panedwindow(self, orient="horizontal")
@@ -163,8 +166,18 @@ class Studio(tk.Tk):
         result = messagebox.askyesnocancel("Alterações não salvas", "Salvar antes de continuar?", parent=self)
         return result is False or (result is True and bool(self.safe(self.save)))
 
+    def open_rig(self):
+        self.stop()
+        if self.rig_window is not None and self.rig_window.winfo_exists():
+            self.rig_window.lift()
+            return
+        self.rig_window = RigWindow(self)
+
     def close(self):
         if self.confirm_leave():
+            if self.rig_window is not None and self.rig_window.winfo_exists():
+                if not self.rig_window.close():
+                    return
             self.destroy()
 
     def open(self, filename=None):
