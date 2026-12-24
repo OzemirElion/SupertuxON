@@ -2,7 +2,8 @@
 from pathlib import Path
 import tempfile
 import unittest
-from PIL import ImageOps
+from PIL import Image, ImageOps
+from build_puff_master import clean_wing_edge
 
 from rig_model import Rig
 from sprite_model import SpriteDocument
@@ -12,6 +13,24 @@ class PuffMasterTests(unittest.TestCase):
     def setUp(self):
         self.root=Path(__file__).resolve().parents[1]
         self.rig=Rig.load(self.root/"models/puff-small.rig.json")
+
+    def test_wing_cutouts_have_no_cream_fringe(self):
+        for name in ("asa-proxima","asa-distante"):
+            im=self.rig.image(self.rig.part(name))
+            self.assertEqual(clean_wing_edge(im).tobytes(),im.tobytes(),name)
+            self.assertTrue(all(max(r,g,b)<=100 for y in range(im.height) for x in range(im.width) for r,g,b,a in [im.getpixel((x,y))] if a),name)
+
+    def test_wing_cleanup_preserves_alpha_of_dark_feathers(self):
+        im=Image.new("RGBA",(4,1))
+        im.putdata([(40,43,64,255),(255,245,223,253),(86,80,72,253),(38,40,60,92)])
+        out=clean_wing_edge(im)
+        self.assertEqual(out.size,im.size)
+        self.assertEqual(out.getpixel((0,0)),im.getpixel((0,0)))
+        self.assertEqual(out.getpixel((1,0)),(0,0,0,0))
+        self.assertEqual(out.getpixel((2,0))[3],253)
+        self.assertLessEqual(max(out.getpixel((2,0))[:3]),75)
+        self.assertEqual(out.getpixel((3,0)),im.getpixel((3,0)))
+        self.assertEqual(clean_wing_edge(out).tobytes(),out.tobytes())
 
     def test_master_hierarchy(self):
         r=self.rig

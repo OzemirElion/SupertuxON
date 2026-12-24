@@ -33,6 +33,16 @@ class PuffCollectionTests(unittest.TestCase):
                     self.rigs["small"].render(self.rigs["small"].clips[name],i).tobytes())
         self.assertEqual(len(self.master.clips),5)
 
+    def test_wing_palette_survives_retargeting(self):
+        for label,rig in self.rigs.items():
+            for name in ("asa-proxima","asa-distante"):
+                im=rig.image(rig.part(name))
+                for y in range(im.height):
+                    for x in range(im.width):
+                        r,g,b,a=im.getpixel((x,y))
+                        if a:
+                            self.assertLessEqual(max(r,g,b),100,(label,name,x,y))
+
     def test_contract_and_anchors(self):
         old,new=self.old,self.new
         self.assertEqual(set(old.actions),set(new.actions))

@@ -11,7 +11,7 @@ import shutil
 import tempfile
 from PIL import Image
 from rig_model import Rig, Clip, Transform, rotate, encode_png
-from build_puff_master import place_foot, grounded_ankle, set_blinks, pin_standing_feet
+from build_puff_master import place_foot, grounded_ankle, set_blinks, pin_standing_feet, clean_wing_edge
 from sprite_model import SpriteDocument, number, quoted
 
 HERE = Path(__file__).resolve().parent
@@ -105,6 +105,8 @@ def big_master(small):
         if s!=1:
             new=im.resize((im.width,round(im.height*s)),Image.Resampling.LANCZOS)
             p.pivot_y*=new.height/im.height
+            if p.name in ("asa-proxima","asa-distante"):
+                new=clean_wing_edge(new)
             p.png=encode_png(new)
         p.rest.y=ymap[p.name]-ymap[p.parent] if p.parent else ymap[p.name]
     # Retarget each approved standing/gait phase with independent foot anchors.
@@ -238,7 +240,11 @@ def growth_frames(small,big,action,count,wide=False):
             im=small.image(small.part(p.name))
             target=big.image(q)
             size=(round(lerp(im.width,target.width,t)),round(lerp(im.height,target.height,t)))
-            p.png=encode_png(im.resize(size,Image.Resampling.LANCZOS)) if size!=im.size else p.png
+            if size!=im.size:
+                resized=im.resize(size,Image.Resampling.LANCZOS)
+                if p.name in ("asa-proxima","asa-distante"):
+                    resized=clean_wing_edge(resized)
+                p.png=encode_png(resized)
             p.pivot_x=lerp(p.pivot_x,q.pivot_x,t);p.pivot_y=lerp(p.pivot_y,q.pivot_y,t)
             p.rest=Transform(*(lerp(getattr(p.rest,k),getattr(q.rest,k),t) for k in ("x","y","angle","opacity")))
             if p.name=="tronco" and not wide:p.rest.y+=20*(1-t)

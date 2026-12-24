@@ -236,3 +236,19 @@ será atualizado para o novo contrato de animação. A validação aqui
 confere o contrato de nomes, espelhamento, hitboxes, quadros visíveis,
 limites do canvas e integridade do master. Não substitui a inspeção
 visual no Sprite Studio ou o teste no jogo.
+
+### Revisão das bordas das asas
+
+O modelo mestre recebeu uma limpeza pontual nas duas camadas de asa:
+pixels claros que pertenciam ao peito/pescoço foram removidos, e pixels
+marrons da borda foram neutralizados com a paleta original das penas.
+Os pivôs, camadas restantes e keyframes do master não foram alterados.
+A limpeza também é aplicada após redimensionar a asa no Big Puff e nas
+transformações intermediárias. Para revisar sem perder a coleção
+anterior:
+
+```powershell
+.\.venv\Scripts\python.exe .\build_puff_collection.py --output .\puff-review-wing-fix
+```
+
+Abra `puff-review-wing-fix/puff.sprite` no Sprite Studio.

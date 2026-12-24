@@ -10,7 +10,7 @@ import math
 
 from PIL import Image, ImageDraw, ImageChops, ImageEnhance
 
-from rig_model import Rig, Clip, Transform, rotate
+from rig_model import Rig, Clip, Transform, rotate, encode_png
 
 
 def mask_poly(image, points, smooth=False):
@@ -109,6 +109,47 @@ def alarm_eye(stand):
     return patch
 
 
+def clean_wing_edge(image):
+    """Remove cream belly/neck contamination from a dark Puff wing cutout.
+
+    The original art has navy feathers with RGB channel maxima <= 100
+    inside these cutouts. Bright pixels at the seam are from the cream
+    body/neck, not highlights on the wing. Dark warm edge pixels are mixed
+    outline colours; restore their navy tone without changing their alpha.
+    Never change the cutout canvas size or joint position.
+    """
+    source=image.convert("RGBA")
+    result=source.copy()
+    palette=[]
+    for y in range(source.height):
+        for x in range(source.width):
+            r,g,b,a=source.getpixel((x,y))
+            if a>=128 and b>r and b>g and b<=75:
+                palette.append((x,y,(r,g,b)))
+    if not palette:
+        raise ValueError("No dark navy wing palette found")
+    for y in range(source.height):
+        for x in range(source.width):
+            r,g,b,a=source.getpixel((x,y))
+            if not a or max(r,g,b)>100:
+                result.putpixel((x,y),(0,0,0,0))
+            elif r>=b and max(r,g,b)>=50:
+                # Pick an actual nearby outline/feather colour, preferring
+                # similar brightness; do not paint new opaque pixels.
+                brightness=(r+g+b)/3
+                _,_,rgb=min(palette,key=lambda p:
+                    2*abs(sum(p[2])/3-brightness)+abs(p[0]-x)+abs(p[1]-y))
+                result.putpixel((x,y),(*rgb,a))
+    return result
+
+
+def clean_wings(rig):
+    for name in ("asa-proxima","asa-distante"):
+        part=rig.part(name)
+        part.png=encode_png(clean_wing_edge(rig.image(part)))
+    return rig
+
+
 def build(source):
     stand=Image.open(source/"stand-0.png").convert("RGBA")
     walk=Image.open(source/"walk-0.png").convert("RGBA")
@@ -186,6 +227,7 @@ def build(source):
                            (39,35),(34,35),(32,32),(32,26)],smooth=True)
     add_canvas_piece(rig,"palpebra",blink,(37,30),"cabeca")
     add_canvas_piece(rig,"expressao-gameover",alarm_eye(stand),(37,30),"cabeca")
+    clean_wings(rig)
     rig.validate()
     return rig
 
