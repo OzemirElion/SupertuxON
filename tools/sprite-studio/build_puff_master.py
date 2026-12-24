@@ -150,6 +150,39 @@ def clean_wings(rig):
     return rig
 
 
+def fix_torso_seam(image):
+    """Remove the horizontal fill artefact from the original 34x19 torso.
+
+    The old underpainting copied a dark outline sample across row 6.
+    Interpolate the two adjacent navy rows only where that exact fill
+    colour is still present. Keep alpha, contour, belly and all other
+    pixels intact; custom edits elsewhere are not touched.
+    """
+    result=image.convert("RGBA").copy()
+    if result.size!=(34,19):
+        raise ValueError("Expected the original 34x19 Small Puff torso")
+    for x in range(12,25):
+        r,g,b,a=result.getpixel((x,6))
+        if not a or (r,g,b)!=(26,28,44):
+            continue
+        above=image.getpixel((x,5))
+        below=image.getpixel((x,7))
+        if not (above[3] and below[3] and max(above[:3]+below[:3])<=100):
+            continue
+        rgb=tuple(round((u+v)/2) for u,v in zip(above[:3],below[:3]))
+        result.putpixel((x,6),(*rgb,a))
+    return result
+
+
+def repair_torso(rig):
+    part=rig.part("tronco")
+    source=rig.image(part)
+    image=fix_torso_seam(source)
+    if source.tobytes()!=image.tobytes():
+        part.png=encode_png(image)
+    return rig
+
+
 def build(source):
     stand=Image.open(source/"stand-0.png").convert("RGBA")
     walk=Image.open(source/"walk-0.png").convert("RGBA")
@@ -228,6 +261,7 @@ def build(source):
     add_canvas_piece(rig,"palpebra",blink,(37,30),"cabeca")
     add_canvas_piece(rig,"expressao-gameover",alarm_eye(stand),(37,30),"cabeca")
     clean_wings(rig)
+    repair_torso(rig)
     rig.validate()
     return rig
 

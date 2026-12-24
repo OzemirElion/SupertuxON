@@ -283,3 +283,20 @@ arte própria preservada não são alteradas. O construtor mantém a lógica
 de posicionamento automático dos movimentos horizontais. Se o defeito
 aparecer na prévia mesmo com a asa limpa, confira também tronco/cabeça:
 o editor não presume em qual camada estava o pixel claro.
+
+### Corrigir a linha horizontal do tronco sem perder edições manuais
+
+A faixa escura de 13 pixels na região onde a asa original cobria o
+tronco foi corrigida no master distribuído. Se você já editou as asas em
+um arquivo próprio, use esse arquivo como entrada (não recrie o master
+a partir dos PNGs):
+
+```powershell
+.\.venv\Scripts\python.exe .\repair_puff_torso.py --master .\models\puff-small-manual.rig.json --output .\models\puff-small-manual-torso.rig.json
+.\.venv\Scripts\python.exe .\build_puff_collection.py --master .\models\puff-small-manual-torso.rig.json --output .\puff-review-torso-fix
+```
+
+O reparo altera apenas os pixels do preenchimento antigo que ainda
+correspondem à cor esperada. Ele conserva o canal alfa, dimensões,
+pivôs, keyframes e demais camadas do seu rig. A entrada e a coleção
+anterior não são modificadas. Abra o novo `puff.sprite` para revisão.
