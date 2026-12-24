@@ -112,6 +112,8 @@ def validate(root):
                 unique_frames = {tuple(f) if isinstance(f, list) else f for f in frames}
                 if len(frames) != expected or len(unique_frames) != expected:
                     raise ValueError(f"{name}: expected {expected} distinct cycle frames")
+            if name == "small-run-right" and (len(frames) != 6 or len(set(frames)) != 6):
+                raise ValueError(f"{name}: expected 6 distinct cycle frames")
             sizes = []
             for f in frames:
                 if source == "images":
@@ -149,6 +151,9 @@ def validate(root):
             expected = 10 if name.startswith("small-walk-") else 8 if "-walk-" in name else 4
             if count != expected or loops != -1:
                 raise ValueError(f"{name}: cycle must contain {expected} frames and loop indefinitely")
+        if name in ("small-run-right", "small-run-left"):
+            if count != 6 or loops != -1:
+                raise ValueError(f"{name}: cycle must contain 6 frames and loop indefinitely")
         resolved[name] = dims, count, fps, loops
     print(f"PASS — {len(actions)}/{len(reference)} actions; "
           f"{types['direct']} direct, {types['mirror']} mirrored, {types['clone']} cloned; "

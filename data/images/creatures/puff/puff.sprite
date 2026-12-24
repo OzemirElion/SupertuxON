@@ -75,15 +75,17 @@
     (mirror-action "small-walk-right"))
   (action
     (name "small-run-right")
-    (fps 15.0)
+    (fps 22.5)
     (hitbox 16 26 32 32)
     (images "small/run-0.png"
             "small/run-1.png"
+            "small/run-after-2.png"
             "small/run-2.png"
-            "small/run-3.png"))
+            "small/run-3.png"
+            "small/run-after-4.png"))
   (action
     (name "small-run-left")
-    (fps 15.0)
+    (fps 22.5)
     (hitbox 16 26 32 32)
     (mirror-action "small-run-right"))
   (action
