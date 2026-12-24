@@ -105,7 +105,9 @@ serviços de geração de imagens e sem novas dependências.
 O recorte por polígono é uma ferramenta de preparação, não segmentação
 automática. Partes sobrepostas/ocultas podem precisar de retoques manuais em
 um editor gráfico para evitar buracos quando as articulações se afastarem.
-A arte mestre pronta do Puff **ainda não está incluída** nesta versão.
+O primeiro modelo mestre editável do Small Puff está disponível em
+`models/puff-small.rig.json`. É uma montagem inicial a ser validada visualmente,
+não uma substituição automática dos sprites do jogo.
 
 ### Animação e comparação
 
@@ -140,11 +142,46 @@ O editor alerta se partes podem ultrapassar o canvas (estimativa conservadora)
 e rejeita quadros completamente vazios. A subpasta deve ser nova; o
 `puff.sprite` principal não é modificado. Abra o resultado na janela
 tradicional para inspecioná-lo e, depois de aprovar, incorpore os quadros
-à ação correspondente. A incorporação automática ao personagem e o
-modelo mestre articulado final são próximas etapas.
+à ação correspondente. A incorporação automática ao personagem e a validação visual de suas
+animações reconstruídas são próximas etapas.
 
 Teste do núcleo: hierarquia, posição/rotação, pivôs e reparenting,
 opacidade, interpolação, loops, recortes, projeto JSON e reabertura de
 arquivos exportados com SpriteDocument. Os testes não substituem a
 validação da interface gráfica no Windows nem a qualidade da animação
 no jogo.
+
+## Puff Master Model — primeira montagem
+
+Na janela Rig 2D, clique **Abrir rig** e selecione
+`tools/sprite-studio/models/puff-small.rig.json`.
+
+O projeto tem 8 camadas: tronco, cabeça/crista/bico, duas asas, duas pernas
+e dois pés. As três imagens próprias de origem são `small/stand-0.png`,
+`small/walk-0.png` e `small/fall-0.png`. O construtor recorta regiões
+manualmente definidas, reconstitui pequenas partes ocultas com amostras da
+paleta original e articula a montagem. Nenhuma imagem externa é usada.
+A ordem de camadas permite que os pés e as asas próximas cruzem o corpo;
+o membro distante permanece atrás do tronco.
+
+Ações iniciais:
+- `small-stand-right`: pose de repouso do modelo.
+- `small-walk-right`: primeiro estudo de caminhada (1 quadro de entrada
+  e 8 quadros de ciclo, 14 FPS, retorno 2). As duas pernas alternam
+  apoio e balanço; a posição dos pés considera a base da hitbox.
+
+Essas ações são estudos editáveis, não foram incorporadas ao `puff.sprite`
+do jogo. A pose de pé não é uma cópia pixel a pixel do PNG de origem:
+os pés foram separados e recompostos para permitir seu movimento. A
+articulação da cabeça tem uma sobreposição de pescoço; rotações amplas
+podem exigir retoque. Não há deformação de malha ou rig facial nesta fase.
+
+O construtor é reproduzível a partir da arte que já existe:
+
+```powershell
+.\.venv\Scripts\python.exe .uild_puff_master.py
+```
+
+O comando recusa sobrescrever um projeto já existente. Use `--output`
+para uma saída diferente; use `--force` somente se realmente quiser
+recriar o arquivo mestre e descartar alterações nele.
