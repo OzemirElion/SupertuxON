@@ -360,3 +360,35 @@ afetam o grupo correspondente e seus aliases; para mudanças anatômicas
 globais em todos os tamanhos/posições, continue usando o master global
 original e gere uma nova coleção antes de fazer refinamentos específicos.
 O formato v1 continua aceito pelo editor.
+
+## Testar as sprites diretamente no jogo sem substituir os assets originais
+
+Feche o SuperTuxON e salve o .sprite aberto no editor. Use o caminho
+exato do arquivo de revisão que deseja testar:
+
+```powershell
+.\.venv\Scripts\python.exe .\launch_puff_preview.py --sprite .\puff-review-complete\puff.sprite
+```
+
+Se você exportou novas modificações da coleção, indique
+`puff-review-edited/puff.sprite` ou o outro arquivo realmente aberto.
+O lançador confere as 266 ações, as imagens, os quadros e a geometria
+original da revisão. Copia somente o manifesto e as imagens
+referenciadas para `build/puff-test-user/images/creatures/puff/` e
+executa `build/Debug/supertux2.exe --userdir <pasta de teste>`.
+O código do jogo monta a pasta de usuário antes dos dados normais
+(PhysFS), portanto as sprites de revisão têm prioridade sem copiar
+todo o jogo. Não é necessária uma nova compilação.
+
+A pasta de teste possui perfil/configurações próprios, inicialmente
+novos. Configure os controles/coop nela se necessário; testes
+posteriores reaproveitam sua configuração. Feche o jogo antes de
+trocar as sprites; o lançador mantém a versão anterior da sobreposição
+em uma pasta `build/puff-preview-backup-*`. Para voltar ao jogo
+normal, execute o mesmo .exe sem `--userdir`. Para apenas preparar a
+sobreposição, acrescente `--prepare-only`; para executar outro binário,
+use `--exe`. Não use como pasta de teste seu perfil normal.
+
+O lançamento foi verificado contra o código de montagem do jogo; o
+teste automatizado valida os arquivos e a sobreposição, não a execução
+gráfica no Windows.
