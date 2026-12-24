@@ -300,3 +300,23 @@ O reparo altera apenas os pixels do preenchimento antigo que ainda
 correspondem à cor esperada. Ele conserva o canal alfa, dimensões,
 pivôs, keyframes e demais camadas do seu rig. A entrada e a coleção
 anterior não são modificadas. Abra o novo `puff.sprite` para revisão.
+
+### Reduzir a faixa clara na emenda cabeça/tronco
+
+A inspeção dos quadros mostrou que a interpolação bicúbica do contorno
+inferior da cabeça gerava valores de cor mais claros do que a paleta
+vizinha em rotações/posições fracionárias. A renderização agora usa
+interpolação bilinear restrita à região do pescoço, com transição suave
+para o restante da cabeça. O mesmo tratamento é aplicado ao
+redimensionamento Big Puff e às transformações de crescimento.
+Não é necessário modificar o arquivo rig personalizado.
+
+Para regenerar a coleção sem sobrescrever a anterior:
+
+```powershell
+.\.venv\Scripts\python.exe .\build_puff_collection.py --master .\models\puff-small-manual-torso.rig.json --output .\puff-review-neck-fix
+```
+
+Abra `puff-review-neck-fix/puff.sprite` no editor. Para visualizar
+a correção diretamente no Rig 2D do executável, recompile o Sprite Studio
+com `build_windows.ps1`; o arquivo mestre continua o mesmo.

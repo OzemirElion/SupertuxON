@@ -10,7 +10,7 @@ import math
 import shutil
 import tempfile
 from PIL import Image
-from rig_model import Rig, Clip, Transform, rotate, encode_png
+from rig_model import Rig, Clip, Transform, rotate, encode_png, resize_head_neck_safe
 from build_puff_master import place_foot, grounded_ankle, set_blinks, pin_standing_feet, clean_wing_edge
 from sprite_model import SpriteDocument, number, quoted
 
@@ -103,7 +103,9 @@ def big_master(small):
         s=stretch.get(p.name,1)
         im=small.image(small.part(p.name))
         if s!=1:
-            new=im.resize((im.width,round(im.height*s)),Image.Resampling.LANCZOS)
+            size=(im.width,round(im.height*s))
+            new=(resize_head_neck_safe(im,size,p.pivot_x,p.pivot_y) if p.name=="cabeca"
+                 else im.resize(size,Image.Resampling.LANCZOS))
             p.pivot_y*=new.height/im.height
             if p.name in ("asa-proxima","asa-distante"):
                 new=clean_wing_edge(new)
@@ -241,7 +243,8 @@ def growth_frames(small,big,action,count,wide=False):
             target=big.image(q)
             size=(round(lerp(im.width,target.width,t)),round(lerp(im.height,target.height,t)))
             if size!=im.size:
-                resized=im.resize(size,Image.Resampling.LANCZOS)
+                resized=(resize_head_neck_safe(im,size,p.pivot_x,p.pivot_y) if p.name=="cabeca"
+                         else im.resize(size,Image.Resampling.LANCZOS))
                 if p.name in ("asa-proxima","asa-distante"):
                     resized=clean_wing_edge(resized)
                 p.png=encode_png(resized)

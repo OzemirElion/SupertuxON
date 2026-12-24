@@ -37,6 +37,24 @@ def angular_lerp(a, b, t):
     return a+delta*t
 
 
+def neck_blend_mask(size, pivot_x, pivot_y):
+    """Weight bilinear sampling near the head/torso joint only."""
+    width,height=size
+    band=Image.new("L",size)
+    band.putdata([round(255*max(0,min(1,(y-pivot_y+2)/3))
+                        *max(0,min(1,(pivot_x+8-x)/3)))
+                  for y in range(height) for x in range(width)])
+    return band
+
+
+def resize_head_neck_safe(image,size,pivot_x,pivot_y):
+    """Avoid baking a ringing fringe into enlarged or growing Puff heads."""
+    detail=image.resize(size,Image.Resampling.LANCZOS)
+    seam=image.resize(size,Image.Resampling.BILINEAR)
+    weight=neck_blend_mask(image.size,pivot_x,pivot_y).resize(size,Image.Resampling.BILINEAR)
+    return Image.composite(seam,detail,weight)
+
+
 def encode_png(image):
     buffer = BytesIO()
     image.convert("RGBA").save(buffer, format="PNG")
@@ -290,8 +308,22 @@ class Rig:
             a=math.radians(t.angle)
             c,s=math.cos(a),math.sin(a)
             coefficients=(c,s,p.pivot_x-c*t.x-s*t.y,-s,c,p.pivot_y+s*t.x-c*t.y)
-            im=self.image(p).transform(canvas.size,Image.Transform.AFFINE,coefficients,
-                                      resample=Image.Resampling.BICUBIC)
+            source=self.image(p)
+            im=source.transform(canvas.size,Image.Transform.AFFINE,coefficients,
+                                resample=Image.Resampling.BICUBIC)
+            # Puff head and torso overlap at the neck. Bicubic ringing on
+            # the hard lower cutout edge can brighten the last opaque row
+            # during fractional translation/rotation. Use non-overshooting
+            # bilinear interpolation only in the neck band, leaving eyes,
+            # beak, crest and all unrelated layers rendered as before.
+            if p.name=="cabeca" and p.parent=="tronco":
+                neck=source.transform(canvas.size,Image.Transform.AFFINE,coefficients,
+                                      resample=Image.Resampling.BILINEAR)
+                # Relative to the joint, including scaled Big Puff heads.
+                band=neck_blend_mask(source.size,p.pivot_x,p.pivot_y)
+                weight=band.transform(canvas.size,Image.Transform.AFFINE,coefficients,
+                                      resample=Image.Resampling.BILINEAR)
+                im=Image.composite(neck,im,weight)
             if t.opacity<1:
                 im.putalpha(im.getchannel("A").point(lambda v: round(v*t.opacity)))
             canvas.alpha_composite(im)
