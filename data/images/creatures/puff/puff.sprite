@@ -54,21 +54,23 @@
     (mirror-action "small-scratch-right"))
   (action
     (name "small-walk-right")
-    (fps 16.0)
+    (fps 20.0)
     (hitbox 16 26 32 32)
     (regions
       (region "atlas/walk-small-v2.png" 2 2 64 64)
       (region "atlas/walk-small-v2.png" 70 2 64 64)
       (region "atlas/walk-small-v2.png" 138 2 64 64)
+      (region "small/walk-after-3.png" 0 0 64 64)
       (region "atlas/walk-small-v2.png" 206 2 64 64)
       (region "atlas/walk-small-v2.png" 2 70 64 64)
       (region "atlas/walk-small-v2.png" 70 70 64 64)
+      (region "small/walk-after-6.png" 0 0 64 64)
       (region "atlas/walk-small-v2.png" 138 70 64 64)
       (region "atlas/walk-small-v2.png" 206 70 64 64)
     ))
   (action
     (name "small-walk-left")
-    (fps 16.0)
+    (fps 20.0)
     (hitbox 16 26 32 32)
     (mirror-action "small-walk-right"))
   (action
