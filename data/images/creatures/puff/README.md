@@ -1,15 +1,20 @@
-# Puff — animation prototype 02
+# Puff — playable animation prototype 03
 
-Original Atlantic puffin character, based on the approved SupertuxON character concept. This pack is work in progress: do not enable the character in the catalog yet.
+**Experimental in-development art.** Puff is selectable in the development branch, provided its sprite passes the engine's load and action-coverage checks. This is the first complete static animation contract, not a final polished animation release.
 
-- `small/`: 64×64 RGBA canvases; 32×32 sprite hitbox at (16, 26), ground at y=58.
-- `big/`: 64×88 RGBA canvases; 32×64 sprite hitbox at (16, 14), ground at y=78.
-- Stand: one frame per size.
-- Walk: four frames per size, provisional 12 FPS.
-- Run: four frames per size, provisional 15 FPS.
-- Jump and fall: one provisional pose each per size, one animation loop; the complete transition sequences are still pending.
-- Left-facing actions use engine mirroring.
+- All 266 action names covered: 46 direct, 44 mirrored, 176 cloned.
+- 22 separate PNGs + 6 atlas PNGs = 28 RGBA PNG files; 72 referenced frame regions.
+- Small vertical canvas 64×64, hitbox reference (16,26,32,32), ground y=58.
+- Big vertical canvas 64×88, hitbox reference (16,14,32,64), ground y=78.
+- Horizontal canvas 96×64, centered hitbox reference (32,16,32,32).
+- Grounded, aerial, water and low poses have aligned canvases; engine native horizontal mirroring creates left-facing actions. Right/left frame rates are explicit and equal.
+- Small and Big use original Puff artwork. Fire, Ice, Air and Earth clone Big animation sequences and use existing bonus tint. Earth-stone has its own stone artwork.
+- Growth, swimming growth, climbing growth and sliding growth have finite multi-frame transitions. All artwork uses only the original Puff concept; no Tux artwork is included.
 
-Original transparent art sheets were sliced into PNG frames. The first sheet used 16% scaling; the second used 18% to match its different source resolution and preserve the standing character's dimensions. Grounded frames use the same baseline; jump/fall frames use a body-aligned anchor. RGBA, canvas, opaque bounds, filenames, mirror sources and manifest action names have been checked. The 22 PNGs and 20 action names are an initial prototype; foot cycles, alignment, and animation timings require in-engine refinement.
+Run the static validator from the project root:
+```
+python docs/supertuxon/validate_puff_assets.py
+```
+It checks required action names, dependencies, PNG headers, atlas region bounds, canvas dimensions, hitboxes and finite growth transitions. Python 3.9 or newer is required. The validator is not a replacement for gameplay tests.
 
-Idle variations, skid, kick, crawl, slide, swim, climb, death, power-ups, transformations and specials remain to be produced. The draft intentionally does not alias missing gameplay states to unrelated poses. No changes to Tux assets or gameplay logic are required.
+Several actions are single poses or short placeholder cycles, and some movement proportions/anchors need visual testing in the running game. In particular: backflip has two key poses, jump/fall have short transitions, slide/float/kick/skid need refinement. Individual power-up costumes, sound changes and worldmap avatar art are out of this prototype's scope.

@@ -18,10 +18,11 @@ struct Definition
 };
 
 // IDs are stable config values, not translated names or controller IDs.
-// Enable a character only after its full animation contract has been tested.
+// Enable a character only after its complete static animation contract is verified.
+// Puff is enabled for experimental gameplay testing on the development branch.
 inline constexpr std::array<Definition, 2> characters {{
   {"tux", "Tux", "images/creatures/tux/tux.sprite", true},
-  {"puff", "Puff", "images/creatures/puff/puff.sprite", false}
+  {"puff", "Puff", "images/creatures/puff/puff.sprite", true}
 }};
 
 inline constexpr const Definition& default_character()

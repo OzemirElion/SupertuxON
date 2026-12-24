@@ -1,6 +1,14 @@
-; Puff — work in progress. Not a complete Player sprite.
-; The catalog must keep release_ready=false until every required action is validated.
+; Puff – complete first playable-test manifest. Artwork is original; power-up variants
+; reuse Big Puff sequences with the engine's native bonus tint. Experimental artwork.
 (supertux-sprite
+  (action
+    (name "gameover")
+    (fps 12.0)
+    (loops 1)
+    (hitbox 32 16 32 32)
+    (regions
+      (region "atlas/special.png" 202 2 96 64)
+    ))
   (action
     (name "small-stand-right")
     (fps 1.0)
@@ -8,8 +16,42 @@
     (images "small/stand-0.png"))
   (action
     (name "small-stand-left")
+    (fps 1.0)
     (hitbox 16 26 32 32)
     (mirror-action "small-stand-right"))
+  (action
+    (name "small-idle-right")
+    (fps 5.0)
+    (hitbox 16 26 32 32)
+    (regions
+      (region "small/stand-0.png" 0 0 64 64)
+      (region "small/stand-0.png" 0 0 64 64)
+      (region "atlas/special.png" 2 2 64 64)
+      (region "small/stand-0.png" 0 0 64 64)
+      (region "small/stand-0.png" 0 0 64 64)
+    ))
+  (action
+    (name "small-idle-left")
+    (fps 5.0)
+    (hitbox 16 26 32 32)
+    (mirror-action "small-idle-right"))
+  (action
+    (name "small-scratch-right")
+    (fps 8.0)
+    (loops 1)
+    (hitbox 16 26 32 32)
+    (regions
+      (region "small/stand-0.png" 0 0 64 64)
+      (region "atlas/special.png" 102 2 64 64)
+      (region "atlas/special.png" 102 2 64 64)
+      (region "small/stand-0.png" 0 0 64 64)
+    ))
+  (action
+    (name "small-scratch-left")
+    (fps 8.0)
+    (loops 1)
+    (hitbox 16 26 32 32)
+    (mirror-action "small-scratch-right"))
   (action
     (name "small-walk-right")
     (fps 12.0)
@@ -20,29 +62,9 @@
             "small/walk-3.png"))
   (action
     (name "small-walk-left")
+    (fps 12.0)
     (hitbox 16 26 32 32)
     (mirror-action "small-walk-right"))
-  (action
-    (name "big-stand-right")
-    (fps 1.0)
-    (hitbox 16 14 32 64)
-    (images "big/stand-0.png"))
-  (action
-    (name "big-stand-left")
-    (hitbox 16 14 32 64)
-    (mirror-action "big-stand-right"))
-  (action
-    (name "big-walk-right")
-    (fps 12.0)
-    (hitbox 16 14 32 64)
-    (images "big/walk-0.png"
-            "big/walk-1.png"
-            "big/walk-2.png"
-            "big/walk-3.png"))
-  (action
-    (name "big-walk-left")
-    (hitbox 16 14 32 64)
-    (mirror-action "big-walk-right"))
   (action
     (name "small-run-right")
     (fps 15.0)
@@ -53,6 +75,7 @@
             "small/run-3.png"))
   (action
     (name "small-run-left")
+    (fps 15.0)
     (hitbox 16 26 32 32)
     (mirror-action "small-run-right"))
   (action
@@ -60,9 +83,15 @@
     (fps 15.0)
     (loops 1)
     (hitbox 16 26 32 32)
-    (images "small/jump-0.png"))
+    (regions
+      (region "atlas/special.png" 402 2 64 64)
+      (region "small/jump-0.png" 0 0 64 64)
+      (region "small/jump-0.png" 0 0 64 64)
+    ))
   (action
     (name "small-jump-left")
+    (fps 15.0)
+    (loops 1)
     (hitbox 16 26 32 32)
     (mirror-action "small-jump-right"))
   (action
@@ -70,11 +99,210 @@
     (fps 15.0)
     (loops 1)
     (hitbox 16 26 32 32)
-    (images "small/fall-0.png"))
+    (images "small/jump-0.png"
+            "small/fall-0.png"
+            "small/fall-0.png"))
   (action
     (name "small-fall-left")
+    (fps 15.0)
+    (loops 1)
     (hitbox 16 26 32 32)
     (mirror-action "small-fall-right"))
+  (action
+    (name "small-walljump-right")
+    (fps 20.0)
+    (loops 1)
+    (hitbox 16 26 32 32)
+    (regions
+      (region "atlas/land.png" 202 2 64 64)
+      (region "atlas/land.png" 202 2 64 64)
+      (region "small/jump-0.png" 0 0 64 64)
+    ))
+  (action
+    (name "small-walljump-left")
+    (fps 20.0)
+    (loops 1)
+    (hitbox 16 26 32 32)
+    (mirror-action "small-walljump-right"))
+  (action
+    (name "small-skid-right")
+    (fps 20.0)
+    (loops 1)
+    (hitbox 16 26 32 32)
+    (regions
+      (region "atlas/land.png" 2 2 64 64)
+      (region "atlas/land.png" 2 2 64 64)
+    ))
+  (action
+    (name "small-skid-left")
+    (fps 20.0)
+    (loops 1)
+    (hitbox 16 26 32 32)
+    (mirror-action "small-skid-right"))
+  (action
+    (name "small-kick-right")
+    (fps 15.0)
+    (loops 1)
+    (hitbox 16 26 32 32)
+    (regions
+      (region "small/stand-0.png" 0 0 64 64)
+      (region "atlas/land.png" 102 2 64 64)
+      (region "atlas/land.png" 102 2 64 64)
+      (region "atlas/special.png" 502 2 64 64)
+    ))
+  (action
+    (name "small-kick-left")
+    (fps 15.0)
+    (loops 1)
+    (hitbox 16 26 32 32)
+    (mirror-action "small-kick-right"))
+  (action
+    (name "small-climb-right")
+    (fps 10.0)
+    (hitbox 16 26 32 32)
+    (regions
+      (region "atlas/land.png" 302 2 64 64)
+      (region "atlas/land.png" 402 2 64 64)
+    ))
+  (action
+    (name "small-climb-left")
+    (fps 10.0)
+    (hitbox 16 26 32 32)
+    (mirror-action "small-climb-right"))
+  (action
+    (name "small-slide-right")
+    (fps 30.0)
+    (loops 1)
+    (hitbox 32 16 32 32)
+    (regions
+      (region "atlas/land.png" 502 2 96 64)
+    ))
+  (action
+    (name "small-slide-left")
+    (fps 30.0)
+    (loops 1)
+    (hitbox 32 16 32 32)
+    (mirror-action "small-slide-right"))
+  (action
+    (name "small-slidejump-right")
+    (fps 15.0)
+    (hitbox 32 16 32 32)
+    (regions
+      (region "atlas/water.png" 502 2 96 64)
+    ))
+  (action
+    (name "small-slidejump-left")
+    (fps 15.0)
+    (hitbox 32 16 32 32)
+    (mirror-action "small-slidejump-right"))
+  (action
+    (name "small-float-right")
+    (fps 5.0)
+    (hitbox 32 16 32 32)
+    (regions
+      (region "atlas/water.png" 2 2 96 64)
+    ))
+  (action
+    (name "small-float-left")
+    (fps 5.0)
+    (hitbox 32 16 32 32)
+    (mirror-action "small-float-right"))
+  (action
+    (name "small-swim-right")
+    (fps 12.0)
+    (hitbox 32 16 32 32)
+    (regions
+      (region "atlas/water.png" 102 2 96 64)
+      (region "atlas/water.png" 202 2 96 64)
+    ))
+  (action
+    (name "small-swim-left")
+    (fps 12.0)
+    (hitbox 32 16 32 32)
+    (mirror-action "small-swim-right"))
+  (action
+    (name "small-boost-right")
+    (fps 18.0)
+    (hitbox 32 16 32 32)
+    (regions
+      (region "atlas/water.png" 302 2 96 64)
+      (region "atlas/water.png" 202 2 96 64)
+    ))
+  (action
+    (name "small-boost-left")
+    (fps 18.0)
+    (hitbox 32 16 32 32)
+    (mirror-action "small-boost-right"))
+  (action
+    (name "small-swimjump-right")
+    (fps 15.0)
+    (loops 1)
+    (hitbox 32 16 32 32)
+    (regions
+      (region "atlas/water.png" 402 2 96 64)
+    ))
+  (action
+    (name "small-swimjump-left")
+    (fps 15.0)
+    (loops 1)
+    (hitbox 32 16 32 32)
+    (mirror-action "small-swimjump-right"))
+  (action
+    (name "big-stand-right")
+    (fps 1.0)
+    (hitbox 16 14 32 64)
+    (images "big/stand-0.png"))
+  (action
+    (name "big-stand-left")
+    (fps 1.0)
+    (hitbox 16 14 32 64)
+    (mirror-action "big-stand-right"))
+  (action
+    (name "big-idle-right")
+    (fps 5.0)
+    (hitbox 16 14 32 64)
+    (regions
+      (region "big/stand-0.png" 0 0 64 88)
+      (region "big/stand-0.png" 0 0 64 88)
+      (region "atlas/special.png" 2 94 64 88)
+      (region "big/stand-0.png" 0 0 64 88)
+      (region "big/stand-0.png" 0 0 64 88)
+    ))
+  (action
+    (name "big-idle-left")
+    (fps 5.0)
+    (hitbox 16 14 32 64)
+    (mirror-action "big-idle-right"))
+  (action
+    (name "big-scratch-right")
+    (fps 8.0)
+    (loops 1)
+    (hitbox 16 14 32 64)
+    (regions
+      (region "big/stand-0.png" 0 0 64 88)
+      (region "atlas/special.png" 102 94 64 88)
+      (region "atlas/special.png" 102 94 64 88)
+      (region "big/stand-0.png" 0 0 64 88)
+    ))
+  (action
+    (name "big-scratch-left")
+    (fps 8.0)
+    (loops 1)
+    (hitbox 16 14 32 64)
+    (mirror-action "big-scratch-right"))
+  (action
+    (name "big-walk-right")
+    (fps 12.0)
+    (hitbox 16 14 32 64)
+    (images "big/walk-0.png"
+            "big/walk-1.png"
+            "big/walk-2.png"
+            "big/walk-3.png"))
+  (action
+    (name "big-walk-left")
+    (fps 12.0)
+    (hitbox 16 14 32 64)
+    (mirror-action "big-walk-right"))
   (action
     (name "big-run-right")
     (fps 15.0)
@@ -85,6 +313,7 @@
             "big/run-3.png"))
   (action
     (name "big-run-left")
+    (fps 15.0)
     (hitbox 16 14 32 64)
     (mirror-action "big-run-right"))
   (action
@@ -92,9 +321,15 @@
     (fps 15.0)
     (loops 1)
     (hitbox 16 14 32 64)
-    (images "big/jump-0.png"))
+    (regions
+      (region "atlas/finish.png" 502 2 64 88)
+      (region "big/jump-0.png" 0 0 64 88)
+      (region "big/jump-0.png" 0 0 64 88)
+    ))
   (action
     (name "big-jump-left")
+    (fps 15.0)
+    (loops 1)
     (hitbox 16 14 32 64)
     (mirror-action "big-jump-right"))
   (action
@@ -102,9 +337,858 @@
     (fps 15.0)
     (loops 1)
     (hitbox 16 14 32 64)
-    (images "big/fall-0.png"))
+    (images "big/jump-0.png"
+            "big/fall-0.png"
+            "big/fall-0.png"))
   (action
     (name "big-fall-left")
+    (fps 15.0)
+    (loops 1)
     (hitbox 16 14 32 64)
     (mirror-action "big-fall-right"))
+  (action
+    (name "big-walljump-right")
+    (fps 20.0)
+    (loops 1)
+    (hitbox 16 14 32 64)
+    (regions
+      (region "atlas/land.png" 202 94 64 88)
+      (region "atlas/land.png" 202 94 64 88)
+      (region "big/jump-0.png" 0 0 64 88)
+    ))
+  (action
+    (name "big-walljump-left")
+    (fps 20.0)
+    (loops 1)
+    (hitbox 16 14 32 64)
+    (mirror-action "big-walljump-right"))
+  (action
+    (name "big-skid-right")
+    (fps 20.0)
+    (loops 1)
+    (hitbox 16 14 32 64)
+    (regions
+      (region "atlas/land.png" 2 94 64 88)
+      (region "atlas/land.png" 2 94 64 88)
+    ))
+  (action
+    (name "big-skid-left")
+    (fps 20.0)
+    (loops 1)
+    (hitbox 16 14 32 64)
+    (mirror-action "big-skid-right"))
+  (action
+    (name "big-kick-right")
+    (fps 15.0)
+    (loops 1)
+    (hitbox 16 14 32 64)
+    (regions
+      (region "big/stand-0.png" 0 0 64 88)
+      (region "atlas/land.png" 102 94 64 88)
+      (region "atlas/land.png" 102 94 64 88)
+      (region "big/stand-0.png" 0 0 64 88)
+    ))
+  (action
+    (name "big-kick-left")
+    (fps 15.0)
+    (loops 1)
+    (hitbox 16 14 32 64)
+    (mirror-action "big-kick-right"))
+  (action
+    (name "big-climb-right")
+    (fps 10.0)
+    (hitbox 16 14 32 64)
+    (regions
+      (region "atlas/land.png" 302 94 64 88)
+      (region "atlas/land.png" 402 94 64 88)
+      (region "atlas/finish.png" 402 94 64 88)
+      (region "atlas/land.png" 402 94 64 88)
+    ))
+  (action
+    (name "big-climb-left")
+    (fps 10.0)
+    (hitbox 16 14 32 64)
+    (mirror-action "big-climb-right"))
+  (action
+    (name "big-slide-right")
+    (fps 30.0)
+    (loops 1)
+    (hitbox 32 16 32 32)
+    (regions
+      (region "atlas/land.png" 502 94 96 64)
+      (region "atlas/finish.png" 502 94 96 64)
+    ))
+  (action
+    (name "big-slide-left")
+    (fps 30.0)
+    (loops 1)
+    (hitbox 32 16 32 32)
+    (mirror-action "big-slide-right"))
+  (action
+    (name "big-slidejump-right")
+    (fps 15.0)
+    (hitbox 32 16 32 32)
+    (regions
+      (region "atlas/water-big.png" 502 2 96 64)
+    ))
+  (action
+    (name "big-slidejump-left")
+    (fps 15.0)
+    (hitbox 32 16 32 32)
+    (mirror-action "big-slidejump-right"))
+  (action
+    (name "big-float-right")
+    (fps 5.0)
+    (hitbox 32 16 32 32)
+    (regions
+      (region "atlas/water-big.png" 2 2 96 64)
+    ))
+  (action
+    (name "big-float-left")
+    (fps 5.0)
+    (hitbox 32 16 32 32)
+    (mirror-action "big-float-right"))
+  (action
+    (name "big-swim-right")
+    (fps 12.0)
+    (hitbox 32 16 32 32)
+    (regions
+      (region "atlas/water-big.png" 102 2 96 64)
+      (region "atlas/water-big.png" 202 2 96 64)
+    ))
+  (action
+    (name "big-swim-left")
+    (fps 12.0)
+    (hitbox 32 16 32 32)
+    (mirror-action "big-swim-right"))
+  (action
+    (name "big-boost-right")
+    (fps 18.0)
+    (hitbox 32 16 32 32)
+    (regions
+      (region "atlas/water-big.png" 302 2 96 64)
+      (region "atlas/water-big.png" 202 2 96 64)
+    ))
+  (action
+    (name "big-boost-left")
+    (fps 18.0)
+    (hitbox 32 16 32 32)
+    (mirror-action "big-boost-right"))
+  (action
+    (name "big-swimjump-right")
+    (fps 15.0)
+    (loops 1)
+    (hitbox 32 16 32 32)
+    (regions
+      (region "atlas/water-big.png" 402 2 96 64)
+    ))
+  (action
+    (name "big-swimjump-left")
+    (fps 15.0)
+    (loops 1)
+    (hitbox 32 16 32 32)
+    (mirror-action "big-swimjump-right"))
+  (action
+    (name "big-duck-right")
+    (fps 15.0)
+    (loops 1)
+    (hitbox 32 16 32 32)
+    (regions
+      (region "atlas/special.png" 202 94 96 64)
+    ))
+  (action
+    (name "big-duck-left")
+    (fps 15.0)
+    (loops 1)
+    (hitbox 32 16 32 32)
+    (mirror-action "big-duck-right"))
+  (action
+    (name "big-crawl-right")
+    (fps 10.0)
+    (hitbox 32 16 32 32)
+    (regions
+      (region "atlas/special.png" 302 94 96 64)
+      (region "atlas/finish.png" 102 2 96 64)
+    ))
+  (action
+    (name "big-crawl-left")
+    (fps 10.0)
+    (hitbox 32 16 32 32)
+    (mirror-action "big-crawl-right"))
+  (action
+    (name "big-backflip-right")
+    (fps 18.0)
+    (hitbox 32 16 32 32)
+    (regions
+      (region "atlas/special.png" 402 94 96 64)
+      (region "atlas/finish.png" 202 2 96 64)
+    ))
+  (action
+    (name "big-backflip-left")
+    (fps 18.0)
+    (hitbox 32 16 32 32)
+    (mirror-action "big-backflip-right"))
+  (action
+    (name "big-buttjump-right")
+    (fps 30.0)
+    (loops 1)
+    (hitbox 16 14 32 64)
+    (regions
+      (region "atlas/special.png" 502 94 64 88)
+    ))
+  (action
+    (name "big-buttjump-left")
+    (fps 30.0)
+    (loops 1)
+    (hitbox 16 14 32 64)
+    (mirror-action "big-buttjump-right"))
+  (action
+    (name "big-stomp-right")
+    (fps 20.0)
+    (loops 1)
+    (hitbox 16 14 32 64)
+    (regions
+      (region "atlas/finish.png" 2 2 64 88)
+      (region "atlas/finish.png" 2 2 64 88)
+      (region "atlas/finish.png" 2 94 64 88)
+      (region "big/stand-0.png" 0 0 64 88)
+    ))
+  (action
+    (name "big-stomp-left")
+    (fps 20.0)
+    (loops 1)
+    (hitbox 16 14 32 64)
+    (mirror-action "big-stomp-right"))
+  (action
+    (name "grow-right")
+    (fps 16.0)
+    (loops 1)
+    (hitbox 16 14 32 64)
+    (regions
+      (region "atlas/transitions.png" 2 2 64 88)
+      (region "atlas/transitions.png" 2 2 64 88)
+      (region "atlas/special.png" 302 2 64 88)
+      (region "atlas/special.png" 302 2 64 88)
+      (region "big/stand-0.png" 0 0 64 88)
+      (region "big/stand-0.png" 0 0 64 88)
+      (region "big/stand-0.png" 0 0 64 88)
+      (region "big/stand-0.png" 0 0 64 88)
+    ))
+  (action
+    (name "grow-left")
+    (fps 16.0)
+    (loops 1)
+    (hitbox 16 14 32 64)
+    (mirror-action "grow-right"))
+  (action
+    (name "climbgrow-right")
+    (fps 16.0)
+    (loops 1)
+    (hitbox 16 14 32 64)
+    (regions
+      (region "atlas/transitions.png" 102 2 64 88)
+      (region "atlas/transitions.png" 102 2 64 88)
+      (region "atlas/finish.png" 202 94 64 88)
+      (region "atlas/finish.png" 202 94 64 88)
+      (region "atlas/land.png" 302 94 64 88)
+      (region "atlas/land.png" 302 94 64 88)
+      (region "atlas/land.png" 302 94 64 88)
+      (region "atlas/land.png" 302 94 64 88)
+    ))
+  (action
+    (name "climbgrow-left")
+    (fps 16.0)
+    (loops 1)
+    (hitbox 16 14 32 64)
+    (mirror-action "climbgrow-right"))
+  (action
+    (name "swimgrow-right")
+    (fps 16.0)
+    (loops 1)
+    (hitbox 32 16 32 32)
+    (regions
+      (region "atlas/water.png" 102 2 96 64)
+      (region "atlas/water.png" 102 2 96 64)
+      (region "atlas/finish.png" 102 94 96 64)
+      (region "atlas/finish.png" 102 94 96 64)
+      (region "atlas/water-big.png" 102 2 96 64)
+      (region "atlas/water-big.png" 102 2 96 64)
+      (region "atlas/water-big.png" 102 2 96 64)
+      (region "atlas/water-big.png" 102 2 96 64)
+    ))
+  (action
+    (name "swimgrow-left")
+    (fps 16.0)
+    (loops 1)
+    (hitbox 32 16 32 32)
+    (mirror-action "swimgrow-right"))
+  (action
+    (name "slidegrow-right")
+    (fps 16.0)
+    (loops 1)
+    (hitbox 32 16 32 32)
+    (regions
+      (region "atlas/land.png" 502 2 96 64)
+      (region "atlas/land.png" 502 2 96 64)
+      (region "atlas/finish.png" 302 94 96 64)
+      (region "atlas/finish.png" 302 94 96 64)
+      (region "atlas/finish.png" 502 94 96 64)
+      (region "atlas/finish.png" 502 94 96 64)
+    ))
+  (action
+    (name "slidegrow-left")
+    (fps 16.0)
+    (loops 1)
+    (hitbox 32 16 32 32)
+    (mirror-action "slidegrow-right"))
+  (action
+    (name "earth-stone")
+    (fps 1.0)
+    (hitbox 32 16 32 32)
+    (regions
+      (region "atlas/finish.png" 302 2 96 64)
+    ))
+  (action
+    (name "credits-right")
+    (fps 6.0)
+    (hitbox 16 14 32 64)
+    (regions
+      (region "big/stand-0.png" 0 0 64 88)
+      (region "atlas/finish.png" 402 2 64 88)
+      (region "atlas/finish.png" 402 2 64 88)
+      (region "big/stand-0.png" 0 0 64 88)
+    ))
+  (action
+    (name "credits-left")
+    (fps 6.0)
+    (hitbox 16 14 32 64)
+    (mirror-action "credits-right"))
+  (action
+    (name "fire-stand-right")
+    (clone-action "big-stand-right"))
+  (action
+    (name "fire-stand-left")
+    (clone-action "big-stand-left"))
+  (action
+    (name "fire-idle-right")
+    (clone-action "big-idle-right"))
+  (action
+    (name "fire-idle-left")
+    (clone-action "big-idle-left"))
+  (action
+    (name "fire-scratch-right")
+    (clone-action "big-scratch-right"))
+  (action
+    (name "fire-scratch-left")
+    (clone-action "big-scratch-left"))
+  (action
+    (name "fire-walk-right")
+    (clone-action "big-walk-right"))
+  (action
+    (name "fire-walk-left")
+    (clone-action "big-walk-left"))
+  (action
+    (name "fire-run-right")
+    (clone-action "big-run-right"))
+  (action
+    (name "fire-run-left")
+    (clone-action "big-run-left"))
+  (action
+    (name "fire-jump-right")
+    (clone-action "big-jump-right"))
+  (action
+    (name "fire-jump-left")
+    (clone-action "big-jump-left"))
+  (action
+    (name "fire-fall-right")
+    (clone-action "big-fall-right"))
+  (action
+    (name "fire-fall-left")
+    (clone-action "big-fall-left"))
+  (action
+    (name "fire-walljump-right")
+    (clone-action "big-walljump-right"))
+  (action
+    (name "fire-walljump-left")
+    (clone-action "big-walljump-left"))
+  (action
+    (name "fire-skid-right")
+    (clone-action "big-skid-right"))
+  (action
+    (name "fire-skid-left")
+    (clone-action "big-skid-left"))
+  (action
+    (name "fire-kick-right")
+    (clone-action "big-kick-right"))
+  (action
+    (name "fire-kick-left")
+    (clone-action "big-kick-left"))
+  (action
+    (name "fire-climb-right")
+    (clone-action "big-climb-right"))
+  (action
+    (name "fire-climb-left")
+    (clone-action "big-climb-left"))
+  (action
+    (name "fire-slide-right")
+    (clone-action "big-slide-right"))
+  (action
+    (name "fire-slide-left")
+    (clone-action "big-slide-left"))
+  (action
+    (name "fire-slidejump-right")
+    (clone-action "big-slidejump-right"))
+  (action
+    (name "fire-slidejump-left")
+    (clone-action "big-slidejump-left"))
+  (action
+    (name "fire-float-right")
+    (clone-action "big-float-right"))
+  (action
+    (name "fire-float-left")
+    (clone-action "big-float-left"))
+  (action
+    (name "fire-swim-right")
+    (clone-action "big-swim-right"))
+  (action
+    (name "fire-swim-left")
+    (clone-action "big-swim-left"))
+  (action
+    (name "fire-boost-right")
+    (clone-action "big-boost-right"))
+  (action
+    (name "fire-boost-left")
+    (clone-action "big-boost-left"))
+  (action
+    (name "fire-swimjump-right")
+    (clone-action "big-swimjump-right"))
+  (action
+    (name "fire-swimjump-left")
+    (clone-action "big-swimjump-left"))
+  (action
+    (name "fire-duck-right")
+    (clone-action "big-duck-right"))
+  (action
+    (name "fire-duck-left")
+    (clone-action "big-duck-left"))
+  (action
+    (name "fire-crawl-right")
+    (clone-action "big-crawl-right"))
+  (action
+    (name "fire-crawl-left")
+    (clone-action "big-crawl-left"))
+  (action
+    (name "fire-backflip-right")
+    (clone-action "big-backflip-right"))
+  (action
+    (name "fire-backflip-left")
+    (clone-action "big-backflip-left"))
+  (action
+    (name "fire-buttjump-right")
+    (clone-action "big-buttjump-right"))
+  (action
+    (name "fire-buttjump-left")
+    (clone-action "big-buttjump-left"))
+  (action
+    (name "fire-stomp-right")
+    (clone-action "big-stomp-right"))
+  (action
+    (name "fire-stomp-left")
+    (clone-action "big-stomp-left"))
+  (action
+    (name "ice-stand-right")
+    (clone-action "big-stand-right"))
+  (action
+    (name "ice-stand-left")
+    (clone-action "big-stand-left"))
+  (action
+    (name "ice-idle-right")
+    (clone-action "big-idle-right"))
+  (action
+    (name "ice-idle-left")
+    (clone-action "big-idle-left"))
+  (action
+    (name "ice-scratch-right")
+    (clone-action "big-scratch-right"))
+  (action
+    (name "ice-scratch-left")
+    (clone-action "big-scratch-left"))
+  (action
+    (name "ice-walk-right")
+    (clone-action "big-walk-right"))
+  (action
+    (name "ice-walk-left")
+    (clone-action "big-walk-left"))
+  (action
+    (name "ice-run-right")
+    (clone-action "big-run-right"))
+  (action
+    (name "ice-run-left")
+    (clone-action "big-run-left"))
+  (action
+    (name "ice-jump-right")
+    (clone-action "big-jump-right"))
+  (action
+    (name "ice-jump-left")
+    (clone-action "big-jump-left"))
+  (action
+    (name "ice-fall-right")
+    (clone-action "big-fall-right"))
+  (action
+    (name "ice-fall-left")
+    (clone-action "big-fall-left"))
+  (action
+    (name "ice-walljump-right")
+    (clone-action "big-walljump-right"))
+  (action
+    (name "ice-walljump-left")
+    (clone-action "big-walljump-left"))
+  (action
+    (name "ice-skid-right")
+    (clone-action "big-skid-right"))
+  (action
+    (name "ice-skid-left")
+    (clone-action "big-skid-left"))
+  (action
+    (name "ice-kick-right")
+    (clone-action "big-kick-right"))
+  (action
+    (name "ice-kick-left")
+    (clone-action "big-kick-left"))
+  (action
+    (name "ice-climb-right")
+    (clone-action "big-climb-right"))
+  (action
+    (name "ice-climb-left")
+    (clone-action "big-climb-left"))
+  (action
+    (name "ice-slide-right")
+    (clone-action "big-slide-right"))
+  (action
+    (name "ice-slide-left")
+    (clone-action "big-slide-left"))
+  (action
+    (name "ice-slidejump-right")
+    (clone-action "big-slidejump-right"))
+  (action
+    (name "ice-slidejump-left")
+    (clone-action "big-slidejump-left"))
+  (action
+    (name "ice-float-right")
+    (clone-action "big-float-right"))
+  (action
+    (name "ice-float-left")
+    (clone-action "big-float-left"))
+  (action
+    (name "ice-swim-right")
+    (clone-action "big-swim-right"))
+  (action
+    (name "ice-swim-left")
+    (clone-action "big-swim-left"))
+  (action
+    (name "ice-boost-right")
+    (clone-action "big-boost-right"))
+  (action
+    (name "ice-boost-left")
+    (clone-action "big-boost-left"))
+  (action
+    (name "ice-swimjump-right")
+    (clone-action "big-swimjump-right"))
+  (action
+    (name "ice-swimjump-left")
+    (clone-action "big-swimjump-left"))
+  (action
+    (name "ice-duck-right")
+    (clone-action "big-duck-right"))
+  (action
+    (name "ice-duck-left")
+    (clone-action "big-duck-left"))
+  (action
+    (name "ice-crawl-right")
+    (clone-action "big-crawl-right"))
+  (action
+    (name "ice-crawl-left")
+    (clone-action "big-crawl-left"))
+  (action
+    (name "ice-backflip-right")
+    (clone-action "big-backflip-right"))
+  (action
+    (name "ice-backflip-left")
+    (clone-action "big-backflip-left"))
+  (action
+    (name "ice-buttjump-right")
+    (clone-action "big-buttjump-right"))
+  (action
+    (name "ice-buttjump-left")
+    (clone-action "big-buttjump-left"))
+  (action
+    (name "ice-stomp-right")
+    (clone-action "big-stomp-right"))
+  (action
+    (name "ice-stomp-left")
+    (clone-action "big-stomp-left"))
+  (action
+    (name "earth-stand-right")
+    (clone-action "big-stand-right"))
+  (action
+    (name "earth-stand-left")
+    (clone-action "big-stand-left"))
+  (action
+    (name "earth-idle-right")
+    (clone-action "big-idle-right"))
+  (action
+    (name "earth-idle-left")
+    (clone-action "big-idle-left"))
+  (action
+    (name "earth-scratch-right")
+    (clone-action "big-scratch-right"))
+  (action
+    (name "earth-scratch-left")
+    (clone-action "big-scratch-left"))
+  (action
+    (name "earth-walk-right")
+    (clone-action "big-walk-right"))
+  (action
+    (name "earth-walk-left")
+    (clone-action "big-walk-left"))
+  (action
+    (name "earth-run-right")
+    (clone-action "big-run-right"))
+  (action
+    (name "earth-run-left")
+    (clone-action "big-run-left"))
+  (action
+    (name "earth-jump-right")
+    (clone-action "big-jump-right"))
+  (action
+    (name "earth-jump-left")
+    (clone-action "big-jump-left"))
+  (action
+    (name "earth-fall-right")
+    (clone-action "big-fall-right"))
+  (action
+    (name "earth-fall-left")
+    (clone-action "big-fall-left"))
+  (action
+    (name "earth-walljump-right")
+    (clone-action "big-walljump-right"))
+  (action
+    (name "earth-walljump-left")
+    (clone-action "big-walljump-left"))
+  (action
+    (name "earth-skid-right")
+    (clone-action "big-skid-right"))
+  (action
+    (name "earth-skid-left")
+    (clone-action "big-skid-left"))
+  (action
+    (name "earth-kick-right")
+    (clone-action "big-kick-right"))
+  (action
+    (name "earth-kick-left")
+    (clone-action "big-kick-left"))
+  (action
+    (name "earth-climb-right")
+    (clone-action "big-climb-right"))
+  (action
+    (name "earth-climb-left")
+    (clone-action "big-climb-left"))
+  (action
+    (name "earth-slide-right")
+    (clone-action "big-slide-right"))
+  (action
+    (name "earth-slide-left")
+    (clone-action "big-slide-left"))
+  (action
+    (name "earth-slidejump-right")
+    (clone-action "big-slidejump-right"))
+  (action
+    (name "earth-slidejump-left")
+    (clone-action "big-slidejump-left"))
+  (action
+    (name "earth-float-right")
+    (clone-action "big-float-right"))
+  (action
+    (name "earth-float-left")
+    (clone-action "big-float-left"))
+  (action
+    (name "earth-swim-right")
+    (clone-action "big-swim-right"))
+  (action
+    (name "earth-swim-left")
+    (clone-action "big-swim-left"))
+  (action
+    (name "earth-boost-right")
+    (clone-action "big-boost-right"))
+  (action
+    (name "earth-boost-left")
+    (clone-action "big-boost-left"))
+  (action
+    (name "earth-swimjump-right")
+    (clone-action "big-swimjump-right"))
+  (action
+    (name "earth-swimjump-left")
+    (clone-action "big-swimjump-left"))
+  (action
+    (name "earth-duck-right")
+    (clone-action "big-duck-right"))
+  (action
+    (name "earth-duck-left")
+    (clone-action "big-duck-left"))
+  (action
+    (name "earth-crawl-right")
+    (clone-action "big-crawl-right"))
+  (action
+    (name "earth-crawl-left")
+    (clone-action "big-crawl-left"))
+  (action
+    (name "earth-backflip-right")
+    (clone-action "big-backflip-right"))
+  (action
+    (name "earth-backflip-left")
+    (clone-action "big-backflip-left"))
+  (action
+    (name "earth-buttjump-right")
+    (clone-action "big-buttjump-right"))
+  (action
+    (name "earth-buttjump-left")
+    (clone-action "big-buttjump-left"))
+  (action
+    (name "earth-stomp-right")
+    (clone-action "big-stomp-right"))
+  (action
+    (name "earth-stomp-left")
+    (clone-action "big-stomp-left"))
+  (action
+    (name "air-stand-right")
+    (clone-action "big-stand-right"))
+  (action
+    (name "air-stand-left")
+    (clone-action "big-stand-left"))
+  (action
+    (name "air-idle-right")
+    (clone-action "big-idle-right"))
+  (action
+    (name "air-idle-left")
+    (clone-action "big-idle-left"))
+  (action
+    (name "air-scratch-right")
+    (clone-action "big-scratch-right"))
+  (action
+    (name "air-scratch-left")
+    (clone-action "big-scratch-left"))
+  (action
+    (name "air-walk-right")
+    (clone-action "big-walk-right"))
+  (action
+    (name "air-walk-left")
+    (clone-action "big-walk-left"))
+  (action
+    (name "air-run-right")
+    (clone-action "big-run-right"))
+  (action
+    (name "air-run-left")
+    (clone-action "big-run-left"))
+  (action
+    (name "air-jump-right")
+    (clone-action "big-jump-right"))
+  (action
+    (name "air-jump-left")
+    (clone-action "big-jump-left"))
+  (action
+    (name "air-fall-right")
+    (clone-action "big-fall-right"))
+  (action
+    (name "air-fall-left")
+    (clone-action "big-fall-left"))
+  (action
+    (name "air-walljump-right")
+    (clone-action "big-walljump-right"))
+  (action
+    (name "air-walljump-left")
+    (clone-action "big-walljump-left"))
+  (action
+    (name "air-skid-right")
+    (clone-action "big-skid-right"))
+  (action
+    (name "air-skid-left")
+    (clone-action "big-skid-left"))
+  (action
+    (name "air-kick-right")
+    (clone-action "big-kick-right"))
+  (action
+    (name "air-kick-left")
+    (clone-action "big-kick-left"))
+  (action
+    (name "air-climb-right")
+    (clone-action "big-climb-right"))
+  (action
+    (name "air-climb-left")
+    (clone-action "big-climb-left"))
+  (action
+    (name "air-slide-right")
+    (clone-action "big-slide-right"))
+  (action
+    (name "air-slide-left")
+    (clone-action "big-slide-left"))
+  (action
+    (name "air-slidejump-right")
+    (clone-action "big-slidejump-right"))
+  (action
+    (name "air-slidejump-left")
+    (clone-action "big-slidejump-left"))
+  (action
+    (name "air-float-right")
+    (clone-action "big-float-right"))
+  (action
+    (name "air-float-left")
+    (clone-action "big-float-left"))
+  (action
+    (name "air-swim-right")
+    (clone-action "big-swim-right"))
+  (action
+    (name "air-swim-left")
+    (clone-action "big-swim-left"))
+  (action
+    (name "air-boost-right")
+    (clone-action "big-boost-right"))
+  (action
+    (name "air-boost-left")
+    (clone-action "big-boost-left"))
+  (action
+    (name "air-swimjump-right")
+    (clone-action "big-swimjump-right"))
+  (action
+    (name "air-swimjump-left")
+    (clone-action "big-swimjump-left"))
+  (action
+    (name "air-duck-right")
+    (clone-action "big-duck-right"))
+  (action
+    (name "air-duck-left")
+    (clone-action "big-duck-left"))
+  (action
+    (name "air-crawl-right")
+    (clone-action "big-crawl-right"))
+  (action
+    (name "air-crawl-left")
+    (clone-action "big-crawl-left"))
+  (action
+    (name "air-backflip-right")
+    (clone-action "big-backflip-right"))
+  (action
+    (name "air-backflip-left")
+    (clone-action "big-backflip-left"))
+  (action
+    (name "air-buttjump-right")
+    (clone-action "big-buttjump-right"))
+  (action
+    (name "air-buttjump-left")
+    (clone-action "big-buttjump-left"))
+  (action
+    (name "air-stomp-right")
+    (clone-action "big-stomp-right"))
+  (action
+    (name "air-stomp-left")
+    (clone-action "big-stomp-left"))
 )

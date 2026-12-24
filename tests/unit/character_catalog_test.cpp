@@ -24,7 +24,8 @@ int main()
   check(std::string_view(default_character().id) == "tux", "Default must remain Tux");
   check(default_character().release_ready, "Tux must be enabled");
   check(find("puff") != nullptr, "Puff must be registered");
-  check(!find("puff")->release_ready, "Puff must stay locked until assets are ready");
+  check(find("puff")->release_ready, "Puff prototype must be enabled for gameplay testing");
+  check(std::string_view(find("puff")->sprite_path) == "images/creatures/puff/puff.sprite", "Puff sprite path must be stable");
   check(find("unknown") == nullptr, "Unknown IDs must not resolve");
   check(&preferences.requested(0) == &default_character(), "P1 defaults to Tux");
   check(&preferences.requested(1) == &default_character(), "P2 defaults to Tux");

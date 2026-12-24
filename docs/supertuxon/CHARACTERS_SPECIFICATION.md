@@ -1,6 +1,6 @@
 # SupertuxON — Personagens jogáveis e seleção
 
-**Revisão:** 0.2 — conceito aprovado e base de catálogo implementada  
+**Revisão:** 0.3 — Puff selecionável para testes experimentais  
 **Status:** novo foco do projeto. O desenvolvedor compilou e executou o jogo no Windows e relatou que o multiplayer local já satisfaz suas expectativas. Preservar o comportamento multiplayer existente. Não há, nesta etapa, requisito de modificar câmera, limite de jogadores, controles, colisões, progressão ou regras de respawn.
 
 ## 1. Objetivo
@@ -107,3 +107,24 @@ O desenvolvedor confirmou no Windows que a implementação do catálogo compilou
 ## 10. Protótipo artístico 02 — corrida, salto e queda
 
 Adicionados doze PNGs originais RGBA, totalizando 22 PNGs em `data/images/creatures/puff/`. O manifesto passa a conter 20 nomes de ações compatíveis com o contrato do motor (repouso, caminhada, corrida, salto e queda em Small e Big, nas duas direções). Corrida usa quatro quadros por forma a 15 FPS; salto e queda usam, por enquanto, pose única com uma repetição. As dimensões dos canvases permanecem 64×64 e 64×88; a segunda folha foi escalada a 18% para preservar as proporções do primeiro lote. Corrida mantém linhas de chão; as poses aéreas são alinhadas pelo corpo. Verificados localmente PNGs RGBA, limites alfa, nomes das ações e referências de arquivos/espelhamento. O Puff ainda não foi testado em jogo nem liberado no catálogo. A próxima etapa inclui ações terrestres avançadas e transições de salto/queda.
+
+
+## 11. Protótipo artístico 03 — cobertura integral e liberação experimental
+
+O pacote agora cobre **266 de 266 nomes de ação** do contrato atual: 46 ações com quadros próprios, 44 espelhadas e 176 clones para as variantes de bônus. São 22 PNGs individuais e seis atlas RGBA (28 arquivos PNG no total), contendo 72 regiões de quadros usadas, incluindo 48 novas poses e dois quadros de alinhamento de crescimento. Os atlas são carregados pelo formato nativo `regions` de SuperTux. Nenhuma arte do Tux foi modificada ou reutilizada como quadro do Puff.
+
+- Repouso, idle, scratch, caminhada, corrida, salto, queda, walljump, skid, kick, escalada, deslizar, slidejump, float, swim, boost, swimjump, agachar, rastejar, backflip, buttjump, stomp, gameover e credits possuem ações coerentes para os estados onde são exigidos.
+- Grow, swimgrow, climbgrow e slidegrow são sequências finitas (`loops 1`) com poses pequena, intermediária e grande, para que a máquina de estados possa concluir a transformação.
+- Fire, ice, air e earth reutilizam o conjunto Big Puff através de `clone-action`, mantendo a paleta de bônus aplicada pelo motor. O modo pedra tem uma pose de estátua original. Costumes inéditos para cada bônus ainda não foram criados.
+- Ações espelhadas têm FPS explicitamente iguais à ação direita. Ações horizontais usam canvas 96×64 com referência de colisão 32×32 centralizada; as verticais preservam os canvases 64×64/64×88. A física do motor não foi modificada.
+- `docs/supertuxon/validate_puff_assets.py` valida o contrato estático, estrutura dos manifests, existência e cabeçalho RGBA dos arquivos, dimensões das regiões, referências de clones/espelhamentos, consistência dos canvases, âncoras e transições finitas. A verificação local produziu PASS (266/266 ações). Extrações dos atlas também foram comparadas pixel a pixel com seus quadros intermediários. `CharacterCatalogTest` foi atualizado e aprovado com C++17 isolado.
+- O catálogo libera Puff na branch de desenvolvimento para o primeiro teste jogável. A validação dinâmica existente de carregamento e cobertura de ações permanece ativa e fará fallback para Tux se o sprite não for aceito pelo motor.
+
+**Limitações:** trata-se de um protótipo funcional de animação, não arte final. Várias ações possuem uma única pose ou poucos quadros; caminhada, corrida, natação e backflip precisam de avaliação em execução e refinamento de cadência. Não foi executado o jogo completo neste ambiente. A validação de C++ isolada e de recursos não substitui compilação do jogo, testes de renderização/colisões, power-ups, respawn e troca de fases no Windows. Não liberar como versão estável até completar esses testes.
+
+### Checklist de integração Windows
+
+1. Atualizar `feature/local-coop`, conferir o status do Git, reconfigurar o CMake sem apagar a pasta build e recompilar Debug.
+2. No menu Multiplayer > Gerenciar jogadores > Jogador N, alternar Personagem para Puff; iniciar/reiniciar uma fase para aplicar. Testar P1 Tux/P2 Puff e P1 Puff/P2 Tux.
+3. Conferir proporções em pé e em movimento, alinhamento ao chão, direção, salto, queda e dano/morte/respawn. Testar em especial crescer, nadar/crescer na água, escalar/crescer em escadas, slidegrow, backflip, buttjump e transformação de pedra. Testar todas as flores/bonus, mudança de setor e avanço de fase.
+4. Voltar ao menu após sair da partida e confirmar persistência da escolha. Se Puff não aparecer, conferir branch, arquivos de dados e logs de carregamento antes de alterar código.
