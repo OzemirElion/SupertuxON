@@ -128,6 +128,16 @@ def build(source):
     far=rig.part("asa-distante")
     far.rest=Transform(8,-4,68)
     rig.validate()
+    # Existing closed-eye art from the Puff idle atlas. The patch follows
+    # the head pivot, so it can blink in any animated pose.
+    with Image.open(source.parent/"atlas/special.png") as atlas:
+        idle=atlas.crop((2,2,66,66)).convert("RGBA")
+    blink=Image.new("RGBA",(64,64))
+    blink.paste(idle.crop((31,22,42,35)),(32,23))
+    blink=mask_poly(blink,[(33,24),(36,23),(39,24),(41,26),(41,33),
+                           (39,35),(34,35),(32,32),(32,26)],smooth=True)
+    add_canvas_piece(rig,"palpebra",blink,(37,30),"cabeca")
+    rig.validate()
     return rig
 
 
@@ -160,9 +170,6 @@ def grounded_ankle(rig,side,angle,lift):
 
 
 def create_actions(rig):
-    # Standing preserves the designed resting pose. Minimal body motion is
-    # intentionally omitted until the master model has been visually approved.
-    stand=Clip("small-stand-right",1,10,1,None)
     # An entry frame and a loop of eight intentionally authored gait phases.
     # Cadence matches the existing game action; poses are Puff-specific.
     walk=Clip("small-walk-right",9,14,2,None)
@@ -182,9 +189,113 @@ def create_actions(rig):
         walk.tracks.setdefault("asa-distante",{})[i]=Transform(0,0,-wing_angles[i])
         place_foot(rig,walk,i,"proxima",near_x[i],grounded_ankle(rig,"proxima",near_angle[i],near_lift[i]),near_angle[i])
         place_foot(rig,walk,i,"distante",far_x[i],grounded_ankle(rig,"distante",far_angle[i],far_lift[i]),far_angle[i])
-    rig.clips={stand.name:stand,walk.name:walk}
+    # Newly added facial overlay must never change the approved walk cels.
+    set_blinks(walk,())
+    stand=build_stand(rig)
+    idle=build_idle(rig)
+    run=build_run(rig)
+    gameover=build_gameover(rig)
+    rig.clips={c.name:c for c in (stand,idle,walk,run,gameover)}
     rig.validate()
     return rig
+
+
+def set_keys(clip,name,rows):
+    clip.tracks[name]={i:Transform(x,y,a) for i,x,y,a in rows}
+
+
+def set_blinks(clip,closed):
+    # Explicit adjacent opacity keys prevent an unwanted double-eye dissolve.
+    closed=set(closed)
+    clip.tracks["palpebra"]={i:Transform(opacity=1 if i in closed else 0)
+                              for i in range(clip.frames)}
+
+
+def pin_standing_feet(rig,clip):
+    anchors=rig.world(None,0)
+    for i in range(clip.frames):
+        for side,key in (("proxima","pe-proximo"),("distante","pe-distante")):
+            a=anchors[key]
+            place_foot(rig,clip,i,side,a.x,a.y,0)
+
+
+def build_stand(rig):
+    """Subtle breathing with occasional blinks, feet planted throughout."""
+    c=Clip("small-stand-right",40,10,1,None)
+    set_keys(c,"tronco",[(0,0,0,0),(5,0,-.6,-.4),(10,0,.35,.4),
+                         (15,0,-.65,-.3),(20,0,.4,.5),(25,0,-.5,-.3),
+                         (30,0,.25,.3),(35,0,-.55,-.4),(39,0,0,0)])
+    set_keys(c,"cabeca",[(0,0,0,0),(9,0,0,1.3),(18,0,0,-.8),
+                         (29,0,-.3,.8),(39,0,0,0)])
+    set_keys(c,"asa-proxima",[(0,0,0,0),(5,0,0,2.5),(10,0,0,-1.5),
+                              (15,0,0,2.5),(20,0,0,-1.5),(25,0,0,2.5),
+                              (30,0,0,-1.5),(35,0,0,2.5),(39,0,0,0)])
+    set_blinks(c,(13,14,32))
+    pin_standing_feet(rig,c)
+    return c
+
+
+def build_idle(rig):
+    """A patient bird settles, dozes briefly and perks up."""
+    c=Clip("small-idle-right",40,12,5,None)
+    set_keys(c,"tronco",[(0,0,0,0),(3,0,.4,-.7),(4,0,.3,-.5),
+                         (10,0,1.0,-1.4),(16,0,.6,-.8),(22,0,1.1,-1.4),
+                         (29,0,.4,-.2),(33,.2,-1.3,1.7),(37,0,.1,0),(39,0,.2,-.4)])
+    set_keys(c,"cabeca",[(0,0,0,0),(4,0,.2,1.5),(10,0,.8,4.5),
+                         (17,0,.6,3.5),(23,0,1,5),(29,0,.3,2),
+                         (33,0,-.5,-4),(37,0,0,0),(39,0,.2,1.3)])
+    set_keys(c,"asa-proxima",[(0,0,0,0),(4,0,0,1),(10,0,0,4),
+                              (22,0,0,1),(29,0,0,-7),(33,0,0,32),
+                              (36,0,0,12),(39,0,0,2)])
+    set_keys(c,"asa-distante",[(0,0,0,0),(4,0,0,0),(29,0,0,0),
+                               (33,0,0,-25),(36,0,0,-10),(39,0,0,0)])
+    set_blinks(c,(*range(10,16),*range(21,26),31,32))
+    pin_standing_feet(rig,c)
+    return c
+
+
+def build_run(rig):
+    """Two flight phases, push-offs and alternating contacts."""
+    c=Clip("small-run-right",9,15,2,None)
+    body_y=[0,.3,.5,-1.5,-2.0,.3,.5,-1.5,-2.0]
+    body_x=[0,1.0,1.6,1.4,1.2,1.0,1.6,1.4,1.2]
+    body_angle=[0,6,8,9,7,6,8,9,7]
+    near_x=[26,40,34,26,22,22,27,33,38]
+    far_x=[36,22,27,33,38,40,34,26,22]
+    near_lift=[0,0,0,.8,2.8,1.7,3.8,4.2,2.7]
+    far_lift=[0,1.7,3.8,4.2,2.7,0,0,.8,2.8]
+    near_angle=[0,-13,0,17,31,26,5,-15,-18]
+    far_angle=[0,26,5,-15,-18,-13,0,17,31]
+    wing=[0,22,12,-10,-27,-22,-12,10,27]
+    for i in range(c.frames):
+        c.tracks.setdefault("tronco",{})[i]=Transform(body_x[i],body_y[i],body_angle[i])
+        c.tracks.setdefault("cabeca",{})[i]=Transform(0,0,-body_angle[i]*.7)
+        c.tracks.setdefault("asa-proxima",{})[i]=Transform(0,0,wing[i])
+        c.tracks.setdefault("asa-distante",{})[i]=Transform(0,0,-wing[i])
+        place_foot(rig,c,i,"proxima",near_x[i],grounded_ankle(rig,"proxima",near_angle[i],near_lift[i]),near_angle[i])
+        place_foot(rig,c,i,"distante",far_x[i],grounded_ankle(rig,"distante",far_angle[i],far_lift[i]),far_angle[i])
+    set_blinks(c,())
+    return c
+
+
+def build_gameover(rig):
+    """Frantic wing beats and alternating foot kicks, in a looping falling pose."""
+    c=Clip("gameover",4,30,1,None)
+    # Keep the falling character centered on its original 64x64 canvas.
+    for i,(bob,body_angle,near_wing,far_wing,nx,ny,na,fx,fy,fa) in enumerate([
+        (-3,-7,54,-60,26,52,22,36,50,-25),
+        (-2,-4,13,-32,28,51,-9,34,53,16),
+        (-3,-6,-35,8,29,50,-25,35,52,26),
+        (-2,-4,13,-32,27,53,19,36,51,-10),
+    ]):
+        c.tracks.setdefault("tronco",{})[i]=Transform(0,bob,body_angle)
+        c.tracks.setdefault("cabeca",{})[i]=Transform(0,0,4-body_angle*.3)
+        c.tracks.setdefault("asa-proxima",{})[i]=Transform(0,0,near_wing)
+        c.tracks.setdefault("asa-distante",{})[i]=Transform(0,0,far_wing)
+        place_foot(rig,c,i,"proxima",nx,ny,na)
+        place_foot(rig,c,i,"distante",fx,fy,fa)
+    set_blinks(c,())
+    return c
 
 
 def main():

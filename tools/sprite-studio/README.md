@@ -151,24 +151,36 @@ arquivos exportados com SpriteDocument. Os testes não substituem a
 validação da interface gráfica no Windows nem a qualidade da animação
 no jogo.
 
-## Puff Master Model — primeira montagem
+## Puff Master Model — ações fundamentais
 
 Na janela Rig 2D, clique **Abrir rig** e selecione
 `tools/sprite-studio/models/puff-small.rig.json`.
 
-O projeto tem 8 camadas: tronco, cabeça/crista/bico, duas asas, duas pernas
-e dois pés. As três imagens próprias de origem são `small/stand-0.png`,
-`small/walk-0.png` e `small/fall-0.png`. O construtor recorta regiões
+O projeto tem 9 camadas: tronco, cabeça/crista/bico, duas asas, duas pernas,
+dois pés e pálpebra. As fontes de arte própria são `small/stand-0.png`,
+`small/walk-0.png`, `small/fall-0.png` e o recorte de idle em
+`atlas/special.png`. O construtor recorta regiões
 manualmente definidas, reconstitui pequenas partes ocultas com amostras da
 paleta original e articula a montagem. Nenhuma imagem externa é usada.
 A ordem de camadas permite que os pés e as asas próximas cruzem o corpo;
 o membro distante permanece atrás do tronco.
 
-Ações iniciais:
-- `small-stand-right`: pose de repouso do modelo.
-- `small-walk-right`: primeiro estudo de caminhada (1 quadro de entrada
-  e 8 quadros de ciclo, 14 FPS, retorno 2). As duas pernas alternam
-  apoio e balanço; a posição dos pés considera a base da hitbox.
+Ações disponíveis:
+- `small-stand-right`: 40 quadros a 10 FPS, respiração suave e piscadas.
+- `small-idle-right`: 40 quadros a 12 FPS, retorno 5, cochilo e breve
+  despertar com as asas.
+- `small-walk-right`: 9 quadros (1 entrada e 8 de ciclo), 14 FPS,
+  retorno 2. Os quadros da caminhada aprovada foram mantidos integralmente.
+- `small-run-right`: 9 quadros (1 entrada e 8 de ciclo), 15 FPS,
+  retorno 2. Inclinação à frente, contatos alternados e fases de voo.
+- `gameover`: 4 quadros a 30 FPS em repetição, batimento das asas
+  e chutes alternados. O rig não simula a queda física; isso é função do jogo.
+
+A pálpebra é uma camada de sobreposição usada nas ações de stand/idle.
+Em modo Montagem os componentes se sobrepõem sem aplicar os keyframes;
+para visualizar olhos abertos e piscadas, use o modo **Animar**.
+O projeto ainda usa a hitbox comum de 32 × 32 de Small Puff; a âncora
+específica de Game Over será avaliada quando incorporarmos a ação ao jogo.
 
 Essas ações são estudos editáveis, não foram incorporadas ao `puff.sprite`
 do jogo. A pose de pé não é uma cópia pixel a pixel do PNG de origem:
@@ -179,7 +191,7 @@ podem exigir retoque. Não há deformação de malha ou rig facial nesta fase.
 O construtor é reproduzível a partir da arte que já existe:
 
 ```powershell
-.\.venv\Scripts\python.exe .uild_puff_master.py
+.\.venv\Scripts\python.exe .\build_puff_master.py --output .\models\puff-small-rebuilt.rig.json
 ```
 
 O comando recusa sobrescrever um projeto já existente. Use `--output`

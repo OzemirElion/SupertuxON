@@ -17,7 +17,8 @@ class PuffMasterTests(unittest.TestCase):
         r=self.rig
         self.assertEqual((r.width,r.height),(64,64))
         self.assertEqual(r.hitbox,(16,26,32,32))
-        self.assertEqual(len(r.parts),8)
+        self.assertEqual(len(r.parts),9)
+        self.assertEqual(r.part("palpebra").parent,"cabeca")
         self.assertEqual(r.part("pe-proximo").parent,"perna-proxima")
         self.assertEqual(r.part("pe-distante").parent,"perna-distante")
         for name in ("cabeca","asa-proxima","asa-distante","perna-proxima","perna-distante"):
@@ -43,19 +44,67 @@ class PuffMasterTests(unittest.TestCase):
             self.assertGreater((near-far)*(1 if i==1 else -1),10)
         self.assertEqual(c.frame_at(9/14+0.001),1)
 
+    def test_fundamental_actions(self):
+        r=self.rig
+        specs={
+            "small-stand-right":(40,10,1),
+            "small-idle-right":(40,12,5),
+            "small-walk-right":(9,14,2),
+            "small-run-right":(9,15,2),
+            "gameover":(4,30,1),
+        }
+        self.assertEqual(set(r.clips),set(specs))
+        for name,expected in specs.items():
+            with self.subTest(action=name):
+                c=r.clips[name]
+                self.assertEqual((c.frames,c.fps,c.loop_frame),expected)
+                self.assertIsNone(c.loops)
+                self.assertFalse(r.possible_clipping(c))
+                frames=[r.render(c,i) for i in range(c.frames)]
+                self.assertTrue(all(im.size==(64,64) and im.getbbox() for im in frames))
+                self.assertGreaterEqual(len({im.tobytes() for im in frames}),min(c.frames,4))
+        stand=r.clips["small-stand-right"]
+        self.assertEqual(stand.pose("palpebra",0).opacity,0)
+        self.assertEqual(stand.pose("palpebra",13).opacity,1)
+        self.assertEqual(stand.pose("palpebra",15).opacity,0)
+        walk=r.clips["small-walk-right"]
+        self.assertTrue(all(walk.pose("palpebra",i).opacity==0 for i in range(walk.frames)))
+        gameover=r.clips["gameover"]
+        self.assertGreater(gameover.pose("asa-proxima",0).angle-gameover.pose("asa-proxima",2).angle,60)
+        self.assertNotEqual(gameover.pose("pe-proximo",0).angle,gameover.pose("pe-proximo",2).angle)
+
+    def test_connected_artwork(self):
+        # No disconnected visible limb or stray opaque pixel in these poses.
+        for name,clip in self.rig.clips.items():
+            for i in range(clip.frames):
+                im=self.rig.render(clip,i)
+                pixels={(x,y) for x in range(im.width) for y in range(im.height)
+                        if im.getpixel((x,y))[3]>100}
+                self.assertTrue(pixels,(name,i))
+                stack=[pixels.pop()]
+                while stack:
+                    x,y=stack.pop()
+                    for dx in (-1,0,1):
+                        for dy in (-1,0,1):
+                            coord=(x+dx,y+dy)
+                            if coord in pixels:pixels.remove(coord);stack.append(coord)
+                self.assertFalse(pixels,(name,i))
+
     def test_export_and_mirror(self):
-        r=self.rig;c=r.clips["small-walk-right"]
+        r=self.rig
         with tempfile.TemporaryDirectory() as temp:
-            p=r.export(c,Path(temp)/"test",mirror=True)
-            doc=SpriteDocument(p)
-            right=doc.resolve(c.name)
-            left=doc.resolve("small-walk-left")
-            self.assertEqual((right.fps,right.loop_frame),(14,2))
-            self.assertEqual(left.loop_frame,2)
-            for i,(a,b) in enumerate(zip(right.frames,left.frames)):
-                original=r.render(c,i)
-                self.assertEqual(doc.load_frame(a).tobytes(),original.tobytes())
-                self.assertEqual(doc.load_frame(b).tobytes(),ImageOps.mirror(original).tobytes())
+            for name,c in r.clips.items():
+                mirror=name.endswith("-right")
+                p=r.export(c,Path(temp)/name,mirror=mirror)
+                doc=SpriteDocument(p)
+                direct=doc.resolve(name)
+                self.assertEqual((direct.fps,direct.loop_frame,len(direct.frames)),(c.fps,c.loop_frame,c.frames))
+                left=doc.resolve(name[:-6]+"-left") if mirror else None
+                if left:self.assertEqual(left.loop_frame,c.loop_frame)
+                for i,a in enumerate(direct.frames):
+                    original=r.render(c,i)
+                    self.assertEqual(doc.load_frame(a).tobytes(),original.tobytes())
+                    if left:self.assertEqual(doc.load_frame(left.frames[i]).tobytes(),ImageOps.mirror(original).tobytes())
 
 
 if __name__=="__main__":
