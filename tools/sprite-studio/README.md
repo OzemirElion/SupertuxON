@@ -320,3 +320,43 @@ Para regenerar a coleção sem sobrescrever a anterior:
 Abra `puff-review-neck-fix/puff.sprite` no editor. Para visualizar
 a correção diretamente no Rig 2D do executável, recompile o Sprite Studio
 com `build_windows.ps1`; o arquivo mestre continua o mesmo.
+
+## Rig 2D completo — todos os movimentos em um arquivo
+
+A geração agora escreve também `rigs/puff-complete.rig.json` (formato
+de coleção v2) ao lado dos projetos individuais. É autocontido e
+carrega as 266 ações do jogo: 46 fontes (39 articuladas e sete como
+pilhas de quadros), 44 espelhamentos e 176 aliases. A coleção preserva
+os diferentes canvases e hitboxes, incluindo Game Over. Cada ação
+espelhada ou clonada aponta para sua fonte, não para outra cópia das
+peças. O menu Ação do Rig 2D permite navegar por todas elas.
+
+Para usar com seu master personalizado, atualize/recompile o Sprite
+Studio e gere a coleção em uma pasta nova:
+
+```powershell
+.\.venv\Scripts\python.exe .\build_puff_collection.py --master .\models\puff-small-manual-torso.rig.json --output .\puff-review-complete
+```
+
+Abra `puff-review-complete/rigs/puff-complete.rig.json` em **Abrir rig**.
+As ações articuladas permitem editar peças e poses; as sete feitas
+com quadros inteiros (climb Small/Big, quatro crescimentos e earth-stone)
+permitem editar/posicionar os quadros como camadas, mas ainda não têm
+ossos separados. Para arrastar articulações de uma ação espelhada,
+selecione sua ação-fonte indicada na barra de status.
+
+Edite e use **Salvar como** para manter uma cópia da coleção. Para
+renderizar a coleção editada inteira, sem descartar os ajustes feitos
+nos grupos:
+
+```powershell
+.\.venv\Scripts\python.exe .\build_puff_collection.py --collection .\puff-review-complete\rigs\puff-complete.rig.json --output .\puff-review-edited
+```
+
+Abra `puff-review-edited/puff.sprite` no editor de sprites. A saída
+de revisão exige as dimensões e hitboxes originais do jogo. Não
+sobrescreve os assets ativos. As alterações numa camada da coleção
+afetam o grupo correspondente e seus aliases; para mudanças anatômicas
+globais em todos os tamanhos/posições, continue usando o master global
+original e gere uma nova coleção antes de fazer refinamentos específicos.
+O formato v1 continua aceito pelo editor.

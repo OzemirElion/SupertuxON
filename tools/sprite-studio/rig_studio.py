@@ -2,12 +2,14 @@
 from copy import deepcopy
 from pathlib import Path
 import time
+import json
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog
 
-from PIL import Image, ImageTk
+from PIL import Image, ImageTk, ImageOps
 from rig_model import Rig, RigError, Transform, Clip, cut_polygon, rotate, reference_frame, encode_png
 from pixel_edit import PixelEdit
+from rig_collection import RigCollection
 from sprite_model import SpriteDocument
 
 
@@ -73,6 +75,7 @@ class PixelDialog(tk.Toplevel):
         self.name=name
         self.clip=self.rig.clips[owner.clip.name]
         self.frame=owner.frame
+        self.flip_x,self.flip_y=owner.flipped()
         self.edit=PixelEdit(self.rig.image(self.rig.part(name)))
         self.result=None
         self.last=None
@@ -161,6 +164,8 @@ class PixelDialog(tk.Toplevel):
         self.rig.part(self.name).png=encode_png(im)
         self.rig._cache.clear()
         rendered=self.rig.render(self.clip,self.frame)
+        if self.flip_x:rendered=ImageOps.mirror(rendered)
+        if self.flip_y:rendered=ImageOps.flip(rendered)
         scale=min(288/rendered.width,288/rendered.height)
         rendered=rendered.resize((max(1,round(rendered.width*scale)),max(1,round(rendered.height*scale))),Image.Resampling.NEAREST)
         self.preview_photo=ImageTk.PhotoImage(rendered,master=self)
@@ -182,6 +187,8 @@ class RigWindow(tk.Toplevel):
         self.minsize(1040,720)
         self.protocol("WM_DELETE_WINDOW",self.close)
         self.rig=Rig()
+        self.collection=None;self.group=None;self.action_name=None
+        self.histories={}
         self.path=None
         self.saved=deepcopy(self.rig.as_dict())
         self.undo_stack=[];self.redo_stack=[]
@@ -215,7 +222,7 @@ class RigWindow(tk.Toplevel):
 
     @property
     def dirty(self):
-        return self.rig.as_dict()!=self.saved
+        return self.document_snapshot()!=self.saved
 
     def safe(self,cb):
         try:return cb()
@@ -348,6 +355,33 @@ class RigWindow(tk.Toplevel):
     def snapshot(self):
         return deepcopy(self.rig.as_dict())
 
+    def document_snapshot(self):
+        return deepcopy(self.collection.as_dict() if self.collection else self.rig.as_dict())
+
+    def replace_active_rig(self,rig):
+        self.rig=rig
+        if self.collection:self.collection.rigs[self.group]=rig
+
+    def activate_action(self,name):
+        self.action_name=name
+        a=self.collection.actions[name]
+        group=a["group"]
+        if group!=self.group:
+            if self.group is not None:
+                self.histories[self.group]=(self.undo_stack,self.redo_stack)
+            self.group=group
+            self.undo_stack,self.redo_stack=self.histories.setdefault(group,([],[]))
+        self.rig=self.collection.rigs[group]
+        self.clip_name=a["clip"]
+        self.frame=0
+        self.mode.set("pose")
+        self.refresh()
+
+    def flipped(self):
+        if not self.collection:return False,False
+        a=self.collection.actions[self.action_name]
+        return a["flip_x"],a["flip_y"]
+
     def mutate(self,fn):
         self.stop()
         before=self.snapshot()
@@ -355,17 +389,17 @@ class RigWindow(tk.Toplevel):
             fn()
             self.rig.validate()
         except Exception:
-            self.rig=Rig.from_dict(before)
+            self.replace_active_rig(Rig.from_dict(before))
             self.refresh()
             raise
         after=self.rig.as_dict()
         if before!=after:
-            self.undo_stack.append(before);self.undo_stack=self.undo_stack[-40:];self.redo_stack.clear()
+            self.undo_stack.append(before);del self.undo_stack[:-40];self.redo_stack.clear()
         self.refresh()
 
     def restore(self,source,target):
         if not source:return
-        self.stop();target.append(self.snapshot());self.rig=Rig.from_dict(source.pop());self.refresh()
+        self.stop();target.append(self.snapshot());self.replace_active_rig(Rig.from_dict(source.pop()));self.refresh()
 
     def undo(self):self.restore(self.undo_stack,self.redo_stack)
     def redo(self):self.restore(self.redo_stack,self.undo_stack)
@@ -377,17 +411,27 @@ class RigWindow(tk.Toplevel):
 
     def new(self):
         if not self.confirm():return
-        self.stop();self.rig=Rig();self.path=None;self.reset_history()
+        self.stop();self.collection=None;self.group=None;self.action_name=None;self.rig=Rig();self.path=None;self.reset_history()
 
     def open(self):
         if not self.confirm():return
         filename=filedialog.askopenfilename(parent=self,filetypes=[("Projeto rig","*.rig.json"),("JSON","*.json")])
         if filename:
-            rig=Rig.load(filename)
-            self.stop();self.rig=rig;self.path=Path(filename);self.reset_history()
+            data=json.loads(Path(filename).read_text(encoding="utf-8"))
+            project=RigCollection.from_dict(data) if data.get("version")==2 else Rig.from_dict(data)
+            self.stop();self.path=Path(filename)
+            self.collection=project if isinstance(project,RigCollection) else None
+            self.group=None;self.action_name=None;self.histories={}
+            self.undo_stack=[];self.redo_stack=[]
+            if self.collection:
+                self.saved=self.document_snapshot()
+                self.selected=None
+                self.activate_action(next(iter(self.collection.actions)))
+            else:
+                self.rig=project;self.reset_history()
 
     def reset_history(self):
-        self.saved=self.snapshot();self.undo_stack.clear();self.redo_stack.clear()
+        self.saved=self.document_snapshot();self.histories={};self.undo_stack=[];self.redo_stack=[]
         self.selected=None;self.clip_name=next(iter(self.rig.clips));self.frame=0;self.refresh()
 
     def save(self,ask=False):
@@ -396,7 +440,7 @@ class RigWindow(tk.Toplevel):
             if not filename:return False
             path=Path(filename)
         else:path=self.path
-        self.rig.save(path);self.path=path;self.saved=self.snapshot();self.update_status();return True
+        (self.collection or self.rig).save(path);self.path=path;self.saved=self.document_snapshot();self.update_status();return True
 
     def close(self):
         if self.safe(self.confirm):
@@ -405,11 +449,17 @@ class RigWindow(tk.Toplevel):
 
     def update_status(self):
         name=self.path.name if self.path else "Novo projeto"
-        self.status.set(name+("  • não salvo" if self.dirty else "  • sem alterações")+"  •  "+str(len(self.rig.parts))+" camadas")
+        extra=""
+        if self.collection:
+            extra=f"  • {len(self.collection.actions)} ações • {self.group}"
+            if self.action_name!=self.clip_name:extra+=f" • Fonte: {self.clip_name}"
+            if self.group in self.collection.frame_groups:extra+=" • Quadros completos (sem ossos separados)"
+        self.status.set(name+("  • não salvo" if self.dirty else "  • sem alterações")+"  •  "+str(len(self.rig.parts))+" camadas"+extra)
 
     def refresh(self):
         if self.clip_name not in self.rig.clips:self.clip_name=next(iter(self.rig.clips))
-        self.clips.configure(values=list(self.rig.clips));self.clip_var.set(self.clip_name)
+        self.clips.configure(values=list(self.collection.actions if self.collection else self.rig.clips))
+        self.clip_var.set(self.action_name if self.collection else self.clip_name)
         names=[p.name for p in self.rig.parts]
         if self.selected not in names:self.selected=names[-1] if names else None
         self.layer_list.delete(0,"end")
@@ -443,7 +493,9 @@ class RigWindow(tk.Toplevel):
             self.load_part_fields();self.draw()
 
     def select_clip(self):
-        self.stop();self.clip_name=self.clip_var.get();self.frame=0;self.refresh()
+        self.stop()
+        if self.collection:self.activate_action(self.clip_var.get())
+        else:self.clip_name=self.clip_var.get();self.frame=0;self.refresh()
 
     def unique_clip_name(self):
         name=simpledialog.askstring("Ação","Nome (ex.: small-run-right):",parent=self)
@@ -453,18 +505,21 @@ class RigWindow(tk.Toplevel):
         return name
 
     def add_clip(self):
+        if self.collection:raise RigError("A coleção mantém o catálogo do jogo. Abra um rig individual para alterar a lista de ações.")
         name=self.unique_clip_name()
         if name:
             self.mutate(lambda:self.rig.clips.update({name:Clip(name)}))
             self.clip_name=name;self.frame=0;self.refresh()
 
     def duplicate_clip(self):
+        if self.collection:raise RigError("A coleção mantém o catálogo do jogo. Abra um rig individual para alterar a lista de ações.")
         name=self.unique_clip_name()
         if name:
             clip=deepcopy(self.clip);clip.name=name
             self.mutate(lambda:self.rig.clips.update({name:clip}));self.clip_name=name;self.refresh()
 
     def delete_clip(self):
+        if self.collection:raise RigError("A coleção mantém o catálogo do jogo. Abra um rig individual para alterar a lista de ações.")
         if len(self.rig.clips)<=1:raise RigError("Mantenha pelo menos uma ação.")
         if messagebox.askyesno("Excluir ação",self.clip.name,parent=self):
             self.mutate(lambda:self.rig.clips.pop(self.clip_name))
@@ -682,7 +737,12 @@ class RigWindow(tk.Toplevel):
         im=self.rig.render(clip,self.frame)
         world=self.rig.world(clip,self.frame)
         z=int(self.zoom.get())
-        self.canvas_origin=self.draw_panel(self.canvas,im,self.rig.hitbox,z,world)
+        fx,fy=self.flipped()
+        if fx:im=ImageOps.mirror(im)
+        if fy:im=ImageOps.flip(im)
+        # Inherited actions show the actual flipped image. Edit its
+        # source action to manipulate bones without inverted coordinates.
+        self.canvas_origin=self.draw_panel(self.canvas,im,self.rig.hitbox,z,None if fx or fy else world)
         ref=self.ref_anim
         if ref:
             try:
@@ -704,7 +764,7 @@ class RigWindow(tk.Toplevel):
         self.timeline_draw()
 
     def drag_start(self,e):
-        if not self.rig.parts or not self.bones.get():return
+        if any(self.flipped()) or not self.rig.parts or not self.bones.get():return
         self.stop()
         world=self.rig.world(self.clip if self.mode.get()=="pose" else None,self.frame)
         lx,ly,z=self.canvas_origin
@@ -735,13 +795,15 @@ class RigWindow(tk.Toplevel):
         before=self.drag[4];self.drag=None
         try:self.rig.validate()
         except ValueError as exc:
-            self.rig=Rig.from_dict(before);self.refresh();messagebox.showerror("Rig",str(exc),parent=self);return
+            self.replace_active_rig(Rig.from_dict(before));self.refresh();messagebox.showerror("Rig",str(exc),parent=self);return
         if before!=self.rig.as_dict():
-            self.undo_stack.append(before);self.undo_stack=self.undo_stack[-40:];self.redo_stack.clear()
+            self.undo_stack.append(before);del self.undo_stack[:-40];self.redo_stack.clear()
         self.refresh()
 
     def export(self):
         self.stop()
+        if self.collection and self.action_name!=self.clip_name:
+            raise RigError("Selecione a ação-fonte para exportar a animação e seu espelhamento.")
         parent=filedialog.askdirectory(parent=self,title="Escolha a pasta que receberá uma nova subpasta de exportação")
         if not parent:return
         name=simpledialog.askstring("Exportar","Nome da nova pasta:",initialvalue=self.clip.name,parent=self)

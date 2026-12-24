@@ -309,6 +309,13 @@ class Rig:
             c,s=math.cos(a),math.sin(a)
             coefficients=(c,s,p.pivot_x-c*t.x-s*t.y,-s,c,p.pivot_y+s*t.x-c*t.y)
             source=self.image(p)
+            if (p.name.startswith("quadro-") and not p.parent and t.opacity==1
+                    and abs(t.angle)%360<1e-9 and source.size==canvas.size
+                    and abs(t.x-p.pivot_x)<1e-9 and abs(t.y-p.pivot_y)<1e-9):
+                # Original frame stack: avoid needless premultiplication
+                # roundoff in a full-canvas identity transform.
+                canvas.alpha_composite(source)
+                continue
             im=source.transform(canvas.size,Image.Transform.AFFINE,coefficients,
                                 resample=Image.Resampling.BICUBIC)
             # Puff head and torso overlap at the neck. Bicubic ringing on

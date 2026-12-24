@@ -13,6 +13,7 @@ from PIL import Image
 from rig_model import Rig, Clip, Transform, rotate, encode_png, resize_head_neck_safe
 from build_puff_master import place_foot, grounded_ankle, set_blinks, pin_standing_feet, clean_wing_edge
 from sprite_model import SpriteDocument, number, quoted
+from rig_collection import make_collection, RigCollection
 
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parents[1] / "data/images/creatures/puff"
@@ -271,7 +272,7 @@ def atlas(name, frames, out):
     sheet.save(out/path)
     return "(regions\n      "+"\n      ".join(regions)+"\n    )"
 
-def build(source, output, master):
+def build(source, output, master=None, collection=None):
     if output==source or source in output.parents:raise ValueError("Output must be outside the game asset folder")
     if output.exists():raise FileExistsError(f"Choose a new output directory: {output}")
     output.parent.mkdir(parents=True,exist_ok=True)
@@ -283,31 +284,45 @@ def build(source, output, master):
         (stage/"rigs").mkdir()
         doc=SpriteDocument(stage/"puff.sprite")
         specs={}
-        rigs=projects(master)
-        for label,rig in rigs.items():
-            rig.validate();rig.save(stage/"rigs"/f"puff-{label}.rig.json")
-            for name,c in rig.clips.items():
+        if collection is None:
+            rigs=projects(master)
+            for label,rig in rigs.items():
+                rig.validate();rig.save(stage/"rigs"/f"puff-{label}.rig.json")
+                for name,c in rig.clips.items():
+                    orig=doc.resolve(name)
+                    im0=doc.load_frame(orig.frames[0])
+                    frames=[rig.render(c,i) for i in range(c.frames)]
+                    if name=="gameover":
+                        # Keep existing 96x64 anchor while preserving approved 64x64 pixels.
+                        padded=[]
+                        for im in frames:
+                            canvas=Image.new("RGBA",im0.size);canvas.alpha_composite(im,(16,-10));padded.append(canvas)
+                        frames=padded
+                    if frames[0].size!=im0.size:raise ValueError(f"Canvas mismatch {name}")
+                    specs[name]=dict(fps=c.fps,loops=c.loops,loop=c.loop_frame,frames=frames)
+            for name,action,count,wide in (("grow-right","stand",8,False),
+                                           ("swimgrow-right","swim",8,True),
+                                           ("slidegrow-right","slide",6,True)):
+                sr=rigs["small-wide" if wide else "small"];br=rigs["big-wide" if wide else "big"]
+                specs[name]=dict(fps=16,loops=1,loop=1,frames=growth_frames(sr,br,action,count,wide))
+            # Preserve the approved rear-view climbing, its associated growth,
+            # and the deliberately static earth stone, with original art/timing.
+            preserved={n for n,a in doc.actions.items() if a.editable and n not in specs}
+            expected={"small-climb-right","big-climb-right","climbgrow-right","earth-stone"}
+            if preserved!=expected:raise ValueError(f"Unexpected direct actions: {preserved ^ expected}")
+        else:
+            collection.validate()
+            if set(collection.actions)!=set(doc.actions):
+                raise ValueError("Collection action names differ from the game sprite")
+            for name,a in doc.actions.items():
+                if not a.editable:continue
+                r,c=collection.resolve(name)
                 orig=doc.resolve(name)
-                im0=doc.load_frame(orig.frames[0])
-                frames=[rig.render(c,i) for i in range(c.frames)]
-                if name=="gameover":
-                    # Keep existing 96x64 anchor while preserving approved 64x64 pixels.
-                    padded=[]
-                    for im in frames:
-                        canvas=Image.new("RGBA",im0.size);canvas.alpha_composite(im,(16,-10));padded.append(canvas)
-                    frames=padded
-                if frames[0].size!=im0.size:raise ValueError(f"Canvas mismatch {name}")
-                specs[name]=dict(fps=c.fps,loops=c.loops,loop=c.loop_frame,frames=frames)
-        for name,action,count,wide in (("grow-right","stand",8,False),
-                                       ("swimgrow-right","swim",8,True),
-                                       ("slidegrow-right","slide",6,True)):
-            sr=rigs["small-wide" if wide else "small"];br=rigs["big-wide" if wide else "big"]
-            specs[name]=dict(fps=16,loops=1,loop=1,frames=growth_frames(sr,br,action,count,wide))
-        # Preserve the approved rear-view climbing, its associated growth,
-        # and the deliberately static earth stone, with original art/timing.
-        preserved={n for n,a in doc.actions.items() if a.editable and n not in specs}
-        expected={"small-climb-right","big-climb-right","climbgrow-right","earth-stone"}
-        if preserved!=expected:raise ValueError(f"Unexpected direct actions: {preserved ^ expected}")
+                if r.hitbox!=orig.hitbox or (r.width,r.height)!=doc.load_frame(orig.frames[0]).size:
+                    raise ValueError(f"Changed game canvas/hitbox: {name}. Restore original geometry for this review export.")
+                specs[name]=dict(fps=c.fps,loops=c.loops,loop=c.loop_frame,
+                                 frames=[collection.render(name,i) for i in range(c.frames)])
+            preserved=set()
         patches=[]
         for name,s in specs.items():
             a=doc.actions[name]
@@ -334,6 +349,8 @@ def build(source, output, master):
             before=doc.resolve(name);result=after.resolve(name)
             if before.hitbox!=result.hitbox:raise ValueError(f"Hitbox changed: {name}")
             for fr in result.frames:after.load_frame(fr)
+        if collection is None:collection=make_collection(rigs,after)
+        collection.save(stage/"rigs"/"puff-complete.rig.json")
         if output.exists():raise FileExistsError(output)
         stage.rename(output)
         print(f"{len(specs)} rebuilt direct actions, {len(preserved)} preserved, {len(after.actions)} total. {output/'puff.sprite'}")
@@ -343,8 +360,13 @@ def build(source, output, master):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--source",type=Path,default=SOURCE)
-    p.add_argument("--master",type=Path,default=HERE/"models/puff-small.rig.json")
+    inputs=p.add_mutually_exclusive_group()
+    inputs.add_argument("--master",type=Path)
+    inputs.add_argument("--collection",type=Path,help="Export a complete Rig 2D collection, preserving edits to its groups")
     p.add_argument("--output",type=Path,default=HERE/"puff-review")
     args=p.parse_args()
-    build(args.source.resolve(),args.output.resolve(),Rig.load(args.master))
+    if args.collection:
+        build(args.source.resolve(),args.output.resolve(),collection=RigCollection.load(args.collection))
+    else:
+        build(args.source.resolve(),args.output.resolve(),Rig.load(args.master or HERE/"models/puff-small.rig.json"))
 if __name__=="__main__":main()
