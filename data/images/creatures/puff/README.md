@@ -1,4 +1,4 @@
-# Puff — animation prototype 01
+# Puff — animation prototype 02
 
 Original Atlantic puffin character, based on the approved SupertuxON character concept. This pack is work in progress: do not enable the character in the catalog yet.
 
@@ -6,7 +6,10 @@ Original Atlantic puffin character, based on the approved SupertuxON character c
 - `big/`: 64×88 RGBA canvases; 32×64 sprite hitbox at (16, 14), ground at y=78.
 - Stand: one frame per size.
 - Walk: four frames per size, provisional 12 FPS.
-- Left-facing actions use the engine's mirror feature.
-- All ten images were extracted from one original, transparent generated animation sheet; all use the same 16% scale. Alpha bounds and frame baselines were verified locally. The foot cycle is an initial draft and may need animation refinement.
+- Run: four frames per size, provisional 15 FPS.
+- Jump and fall: one provisional pose each per size, one animation loop; the complete transition sequences are still pending.
+- Left-facing actions use engine mirroring.
 
-The manifest covers eight action names. It intentionally does not alias missing gameplay states to these poses. Jump, fall, run, idle variations, swim, climb, power-ups, transformations and specials remain to be produced. No changes to Tux assets or gameplay logic are required for this draft.
+Original transparent art sheets were sliced into PNG frames. The first sheet used 16% scaling; the second used 18% to match its different source resolution and preserve the standing character's dimensions. Grounded frames use the same baseline; jump/fall frames use a body-aligned anchor. RGBA, canvas, opaque bounds, filenames, mirror sources and manifest action names have been checked. The 22 PNGs and 20 action names are an initial prototype; foot cycles, alignment, and animation timings require in-engine refinement.
+
+Idle variations, skid, kick, crawl, slide, swim, climb, death, power-ups, transformations and specials remain to be produced. The draft intentionally does not alias missing gameplay states to unrelated poses. No changes to Tux assets or gameplay logic are required.

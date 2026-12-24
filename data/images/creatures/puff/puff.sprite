@@ -43,4 +43,68 @@
     (name "big-walk-left")
     (hitbox 16 14 32 64)
     (mirror-action "big-walk-right"))
+  (action
+    (name "small-run-right")
+    (fps 15.0)
+    (hitbox 16 26 32 32)
+    (images "small/run-0.png"
+            "small/run-1.png"
+            "small/run-2.png"
+            "small/run-3.png"))
+  (action
+    (name "small-run-left")
+    (hitbox 16 26 32 32)
+    (mirror-action "small-run-right"))
+  (action
+    (name "small-jump-right")
+    (fps 15.0)
+    (loops 1)
+    (hitbox 16 26 32 32)
+    (images "small/jump-0.png"))
+  (action
+    (name "small-jump-left")
+    (hitbox 16 26 32 32)
+    (mirror-action "small-jump-right"))
+  (action
+    (name "small-fall-right")
+    (fps 15.0)
+    (loops 1)
+    (hitbox 16 26 32 32)
+    (images "small/fall-0.png"))
+  (action
+    (name "small-fall-left")
+    (hitbox 16 26 32 32)
+    (mirror-action "small-fall-right"))
+  (action
+    (name "big-run-right")
+    (fps 15.0)
+    (hitbox 16 14 32 64)
+    (images "big/run-0.png"
+            "big/run-1.png"
+            "big/run-2.png"
+            "big/run-3.png"))
+  (action
+    (name "big-run-left")
+    (hitbox 16 14 32 64)
+    (mirror-action "big-run-right"))
+  (action
+    (name "big-jump-right")
+    (fps 15.0)
+    (loops 1)
+    (hitbox 16 14 32 64)
+    (images "big/jump-0.png"))
+  (action
+    (name "big-jump-left")
+    (hitbox 16 14 32 64)
+    (mirror-action "big-jump-right"))
+  (action
+    (name "big-fall-right")
+    (fps 15.0)
+    (loops 1)
+    (hitbox 16 14 32 64)
+    (images "big/fall-0.png"))
+  (action
+    (name "big-fall-left")
+    (hitbox 16 14 32 64)
+    (mirror-action "big-fall-right"))
 )

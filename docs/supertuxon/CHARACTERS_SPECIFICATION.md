@@ -102,3 +102,8 @@ A implementação ainda não inclui arte utilizável do Puff. A fase seguinte se
 ## 9. Protótipo artístico 01 — repouso e caminhada
 
 O desenvolvedor confirmou no Windows que a implementação do catálogo compilou e funcionou após reconfigurar o CMake. O conjunto artístico inicial em `data/images/creatures/puff/` contém dez PNGs RGBA originais: cinco por tamanho (uma pose de repouso e quatro quadros de caminhada), com oito ações incluindo espelhamento. Os quadros foram redimensionados à mesma escala, alinhados à linha de chão e verificados quanto a dimensões e transparência. A passada e os timings ainda são provisórios. Não foi feito teste do Puff em execução, pois o manifesto permanece incompleto e o catálogo mantém o personagem bloqueado. Próximo lote: salto, queda e corrida, seguido pelos demais estados e transformações.
+
+
+## 10. Protótipo artístico 02 — corrida, salto e queda
+
+Adicionados doze PNGs originais RGBA, totalizando 22 PNGs em `data/images/creatures/puff/`. O manifesto passa a conter 20 nomes de ações compatíveis com o contrato do motor (repouso, caminhada, corrida, salto e queda em Small e Big, nas duas direções). Corrida usa quatro quadros por forma a 15 FPS; salto e queda usam, por enquanto, pose única com uma repetição. As dimensões dos canvases permanecem 64×64 e 64×88; a segunda folha foi escalada a 18% para preservar as proporções do primeiro lote. Corrida mantém linhas de chão; as poses aéreas são alinhadas pelo corpo. Verificados localmente PNGs RGBA, limites alfa, nomes das ações e referências de arquivos/espelhamento. O Puff ainda não foi testado em jogo nem liberado no catálogo. A próxima etapa inclui ações terrestres avançadas e transições de salto/queda.
