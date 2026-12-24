@@ -156,8 +156,8 @@ no jogo.
 Na janela Rig 2D, clique **Abrir rig** e selecione
 `tools/sprite-studio/models/puff-small.rig.json`.
 
-O projeto tem 9 camadas: tronco, cabeça/crista/bico, duas asas, duas pernas,
-dois pés e pálpebra. As fontes de arte própria são `small/stand-0.png`,
+O projeto tem 10 camadas: tronco, cabeça/crista/bico, duas asas, duas pernas,
+dois pés, pálpebra e uma expressão exclusiva de Game Over. As fontes de arte própria são `small/stand-0.png`,
 `small/walk-0.png`, `small/fall-0.png` e o recorte de idle em
 `atlas/special.png`. O construtor recorta regiões
 manualmente definidas, reconstitui pequenas partes ocultas com amostras da
@@ -174,9 +174,13 @@ Ações disponíveis:
 - `small-run-right`: 9 quadros (1 entrada e 8 de ciclo), 15 FPS,
   retorno 2. Inclinação à frente, contatos alternados e fases de voo.
 - `gameover`: 4 quadros a 30 FPS em repetição, batimento das asas
-  e chutes alternados. O rig não simula a queda física; isso é função do jogo.
+  e chutes alternados. A expressão exclusiva usa pupila contraída,
+  sobrancelha elevada e o bico ligeiramente aberto para transmitir susto.
+  O rig não simula a queda física; isso é função do jogo.
 
 A pálpebra é uma camada de sobreposição usada nas ações de stand/idle.
+A camada expressao-gameover só aparece em Game Over, preservando as
+outras 98 imagens renderizadas.
 Em modo Montagem os componentes se sobrepõem sem aplicar os keyframes;
 para visualizar olhos abertos e piscadas, use o modo **Animar**.
 O projeto ainda usa a hitbox comum de 32 × 32 de Small Puff; a âncora

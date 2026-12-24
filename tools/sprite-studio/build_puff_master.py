@@ -61,6 +61,54 @@ def leg_piece(source,hip):
     return im
 
 
+def alarm_eye(stand):
+    """Local facial variant: preserve Puff's face contour and palette.
+
+    Only the visible eye and brow are retouched: more sclera, a contracted
+    pupil and a raised, inward-sloping brow. No new source artwork.
+    """
+    from PIL import ImageFilter
+    # Cover the original eye with a piece of its own cream cheek palette.
+    # The edge fades on cream pixels, preserving head and beak silhouette.
+    mask=Image.new("L",stand.size)
+    ImageDraw.Draw(mask).polygon([(33,25),(35,24),(38,24),(40,25),
+                                  (41,27),(41,32),(40,34),(34,34),(32,31),(32,27)],fill=255)
+    mask=mask.filter(ImageFilter.GaussianBlur(.38))
+    patch=Image.new("RGBA",stand.size)
+    for y in range(64):
+        for x in range(64):
+            a=mask.getpixel((x,y))
+            if a:
+                color=stand.getpixel((31 if y<33 else 32,max(25,min(35,y))))
+                patch.putpixel((x,y),(*color[:3],a))
+    # Retain pixel-art softness at native 64x64 by supersampling only this
+    # little eye layer. All colors are sampled from the original Puff.
+    n=8
+    mark=Image.new("RGBA",(64*n,64*n))
+    d=ImageDraw.Draw(mark)
+    def ellipse(box,fill):
+        d.ellipse(tuple(round(v*n) for v in box),fill=fill)
+    def line(points,fill,width):
+        d.line([(round(x*n),round(y*n)) for x,y in points],fill=fill,width=round(width*n),joint="curve")
+    outline=stand.getpixel((35,26))[:3]+(255,)
+    eye_white=stand.getpixel((36,30))[:3]+(255,)
+    pupil=stand.getpixel((38,30))[:3]+(255,)
+    eyebrow=stand.getpixel((36,25))[:3]+(255,)
+    ellipse((33.8,25.5,41.0,33.6),outline)
+    ellipse((34.5,26.15,40.3,32.95),eye_white)
+    ellipse((37.5,27.5,39.15,30.65),pupil)
+    ellipse((37.62,27.62,38.0,28.03),eye_white)
+    line([(33.8,25.1),(35.2,24.5),(36.7,23.9),(38.2,24.15)],eyebrow,1.15)
+    # Small dark opening at the existing upper/lower beak seam, giving
+    # the expression a gasp without replacing the original beak silhouette.
+    mouth=stand.getpixel((48,36))[:3]+(255,)
+    d.polygon([(round(x*n),round(y*n)) for x,y in
+               [(41.6,35.2),(43.7,35.05),(46.8,35.35),(48.1,35.7),
+                (46.2,36.8),(43.5,37.25),(42.1,36.65)]],fill=mouth)
+    patch.alpha_composite(mark.resize(stand.size,Image.Resampling.LANCZOS))
+    return patch
+
+
 def build(source):
     stand=Image.open(source/"stand-0.png").convert("RGBA")
     walk=Image.open(source/"walk-0.png").convert("RGBA")
@@ -137,6 +185,7 @@ def build(source):
     blink=mask_poly(blink,[(33,24),(36,23),(39,24),(41,26),(41,33),
                            (39,35),(34,35),(32,32),(32,26)],smooth=True)
     add_canvas_piece(rig,"palpebra",blink,(37,30),"cabeca")
+    add_canvas_piece(rig,"expressao-gameover",alarm_eye(stand),(37,30),"cabeca")
     rig.validate()
     return rig
 
@@ -209,6 +258,7 @@ def set_blinks(clip,closed):
     closed=set(closed)
     clip.tracks["palpebra"]={i:Transform(opacity=1 if i in closed else 0)
                               for i in range(clip.frames)}
+    clip.tracks["expressao-gameover"]={0:Transform(opacity=0)}
 
 
 def pin_standing_feet(rig,clip):
@@ -295,6 +345,7 @@ def build_gameover(rig):
         place_foot(rig,c,i,"proxima",nx,ny,na)
         place_foot(rig,c,i,"distante",fx,fy,fa)
     set_blinks(c,())
+    c.tracks["expressao-gameover"]={0:Transform(opacity=1)}
     return c
 
 

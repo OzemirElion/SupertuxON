@@ -125,6 +125,19 @@
         "angle": 0.0,
         "opacity": 1.0
       }
+    },
+    {
+      "name": "expressao-gameover",
+      "png": "iVBORw0KGgoAAAANSUhEUgAAABMAAAATCAYAAAByUDbMAAACyklEQVR4nKWU3UuTYRjGr+d+HQ5XbtOtmZ99qIsQrMyKcElQmCdFhIUEUkGCQRHVQXQy9h/UUYFBBxFBHXXWiekKog5sByFaFmvuw2nq63d7e33vuxONWrhGXWcPPPfvvq4LnkchS0GABlpbCQDC4TAD4Ow7+UgFAfqXwZ+AXw+iD1H3pVuBWCJ1rkCzmb7y0sftRw+/PH3+muTjUAWDQQqFQtJ99mQgFkveUQqNzc2NKyUuJ7e3tc7467cdTI5PLVTubJ3OxxmJPuT8OBp939f/2nOopdkWjY/TzMw8vB6XtB8NzAHQ5xcW9zqr98/kghEAnkhOuKt9m4q6Oo4X3rn3hLSNNQi0dUCKqlT35ZBrOj3lFsNyZdfyh8xkxG3EB6NmMiI9XZ3yYWREhFlEWN6GX0i4v1+C13vETEaiY5E+T05niVSKFNgZjY3B7vSi3u+HxYxH93sROHwENVWV0DMKs3OzrjJPsZXLHS0tGwqKMBpNoM5fDwDQNA0T6XGYIjCMDHybKxBPTRIUISfMscEhUIQynxfpdBoAwMw43nEGVy50oX5nA9KJOLyeUl6FybqwyjIvQ3iuwb8N0dFhLC0ugZRCrd+P270PkIjHYRnzKPOWSHpyWssJs1Xs0b9O60eISO/pOoErl3qQSCaxsmJheHgYN29cw9WLnQAwx7wiuWIqADBT79zM/I6IqodGPtGz569ggVCoAZ2njqGq3KdnjO9NG7ce+LLmLAjQAECbAHkKWL+VaaYiNcw8QETO7I3MPEtETbby3XoQoNA6T+snLBMfJADFqfSktpwxqW77Fh79/IWwuIDahh1my66WOpviu8xwQMGCyAQp9ZUV+uwO42E4BqNgDWavamIAs+stbHLjI1Oh3aZhhyWAQG1hYEggqcVYVsy/SK12pfZ57C2aZeniMD+/SeBbnvN5if7nD1QdgLYK+CPVD5bdNpDR6xpoAAAAAElFTkSuQmCC",
+      "parent": "cabeca",
+      "pivot_x": 6.0,
+      "pivot_y": 9.0,
+      "rest": {
+        "x": 5.0,
+        "y": -7.0,
+        "angle": 0.0,
+        "opacity": 1.0
+      }
     }
   ],
   "clips": {
@@ -515,6 +528,14 @@
             "opacity": 0.0
           },
           "39": {
+            "x": 0.0,
+            "y": 0.0,
+            "angle": 0.0,
+            "opacity": 0.0
+          }
+        },
+        "expressao-gameover": {
+          "0": {
             "x": 0.0,
             "y": 0.0,
             "angle": 0.0,
@@ -1940,6 +1961,14 @@
             "opacity": 0.0
           },
           "39": {
+            "x": 0.0,
+            "y": 0.0,
+            "angle": 0.0,
+            "opacity": 0.0
+          }
+        },
+        "expressao-gameover": {
+          "0": {
             "x": 0.0,
             "y": 0.0,
             "angle": 0.0,
@@ -3426,6 +3455,14 @@
             "angle": 0.0,
             "opacity": 0.0
           }
+        },
+        "expressao-gameover": {
+          "0": {
+            "x": 0.0,
+            "y": 0.0,
+            "angle": 0.0,
+            "opacity": 0.0
+          }
         }
       }
     },
@@ -3939,6 +3976,14 @@
             "angle": 0.0,
             "opacity": 0.0
           }
+        },
+        "expressao-gameover": {
+          "0": {
+            "x": 0.0,
+            "y": 0.0,
+            "angle": 0.0,
+            "opacity": 0.0
+          }
         }
       }
     },
@@ -4181,6 +4226,14 @@
             "y": 0.0,
             "angle": 0.0,
             "opacity": 0.0
+          }
+        },
+        "expressao-gameover": {
+          "0": {
+            "x": 0.0,
+            "y": 0.0,
+            "angle": 0.0,
+            "opacity": 1.0
           }
         }
       }

@@ -17,7 +17,8 @@ class PuffMasterTests(unittest.TestCase):
         r=self.rig
         self.assertEqual((r.width,r.height),(64,64))
         self.assertEqual(r.hitbox,(16,26,32,32))
-        self.assertEqual(len(r.parts),9)
+        self.assertEqual(len(r.parts),10)
+        self.assertEqual(r.part("expressao-gameover").parent,"cabeca")
         self.assertEqual(r.part("palpebra").parent,"cabeca")
         self.assertEqual(r.part("pe-proximo").parent,"perna-proxima")
         self.assertEqual(r.part("pe-distante").parent,"perna-distante")
@@ -59,6 +60,7 @@ class PuffMasterTests(unittest.TestCase):
                 c=r.clips[name]
                 self.assertEqual((c.frames,c.fps,c.loop_frame),expected)
                 self.assertIsNone(c.loops)
+                self.assertTrue(all(c.pose("expressao-gameover",i).opacity == (1 if name=="gameover" else 0) for i in range(c.frames)))
                 self.assertFalse(r.possible_clipping(c))
                 frames=[r.render(c,i) for i in range(c.frames)]
                 self.assertTrue(all(im.size==(64,64) and im.getbbox() for im in frames))
