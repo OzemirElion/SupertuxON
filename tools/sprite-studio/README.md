@@ -201,3 +201,38 @@ O construtor é reproduzível a partir da arte que já existe:
 O comando recusa sobrescrever um projeto já existente. Use `--output`
 para uma saída diferente; use `--force` somente se realmente quiser
 recriar o arquivo mestre e descartar alterações nele.
+
+## Coleção completa de Puff — revisão antes da integração
+
+No PowerShell, a partir de `C:\Dev\SupertuxON\tools\sprite-studio`:
+
+```powershell
+.\.venv\Scripts\python.exe .\build_puff_collection.py
+```
+
+O construtor cria **puff-review/puff.sprite** e cinco projetos Rig 2D em
+`puff-review/rigs/`: small, big, small-wide, big-wide e big-compact.
+Abra o primeiro no editor de sprites tradicional (todas as ações no
+mesmo documento); abra os projetos JSON no editor Rig 2D para modificar
+as articulações. O master original (as cinco ações aprovadas) continua
+inalterado. As animações de crescimento são renderizadas pelo construtor,
+e não por um único rig de tamanho fixo.
+
+- 42 ações-base reconstruídas, incluindo as cinco aprovadas.
+- Quatro ações preservadas: escalada Small/Big, crescimento durante
+  escalada e forma estática de pedra. Todas as 266 ações e seus nomes,
+  dependências, hitboxes e dimensões originais permanecem presentes.
+- Big Puff tem corpo alongado e animações retargetadas; para agachar,
+  rastejar e girar, utiliza-se uma postura compacta distinta.
+- Os quadros aprovados de Game Over mantêm sua expressão e são
+  reposicionados no canvas 96x64 com âncora original (32,16,32,32).
+
+O pacote é uma candidata de revisão visual e não modifica
+`data/images/creatures/puff/` nem exige nova compilação do editor. Para
+regerar sem sobrescrever alterações, indique outra pasta com
+`--output .\puff-review-v2`. O validador estático antigo do jogo exige
+as quantidades antigas de walk/run; quando integrarmos esta candidata,
+será atualizado para o novo contrato de animação. A validação aqui
+confere o contrato de nomes, espelhamento, hitboxes, quadros visíveis,
+limites do canvas e integridade do master. Não substitui a inspeção
+visual no Sprite Studio ou o teste no jogo.
