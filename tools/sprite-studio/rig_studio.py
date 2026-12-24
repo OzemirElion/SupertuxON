@@ -6,7 +6,8 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog
 
 from PIL import Image, ImageTk
-from rig_model import Rig, RigError, Transform, Clip, cut_polygon, rotate, reference_frame
+from rig_model import Rig, RigError, Transform, Clip, cut_polygon, rotate, reference_frame, encode_png
+from pixel_edit import PixelEdit
 from sprite_model import SpriteDocument
 
 
@@ -58,6 +59,118 @@ class PolygonDialog(tk.Toplevel):
             self.result=cut_polygon(self.image,self.points)
         except ValueError as exc:
             messagebox.showerror("Recorte",str(exc),parent=self);return
+        self.destroy()
+
+
+class PixelDialog(tk.Toplevel):
+    """Erase only selected pixels; keep the layer dimensions and pivot."""
+    def __init__(self, owner, name):
+        super().__init__(owner)
+        self.title("Editar pixels — "+name)
+        self.transient(owner)
+        self.protocol("WM_DELETE_WINDOW",self.destroy)
+        self.rig=Rig.from_dict(owner.rig.as_dict())
+        self.name=name
+        self.clip=self.rig.clips[owner.clip.name]
+        self.frame=owner.frame
+        self.edit=PixelEdit(self.rig.image(self.rig.part(name)))
+        self.result=None
+        self.last=None
+        self.restore=False
+        self.zoom=max(1,min(28,500//max(self.edit.image.size)))
+        self.grid=tk.BooleanVar(value=True)
+        ttk.Label(self,text="Esquerdo: apagar • Direito: restaurar pixel original • Arraste para editar vários.").pack(padx=12,pady=(12,4),anchor="w")
+        content=ttk.Frame(self,padding=10);content.pack(fill="both",expand=True)
+        left=ttk.Frame(content);left.grid(row=0,column=0,sticky="n")
+        right=ttk.Frame(content);right.grid(row=0,column=1,sticky="n",padx=(12,0))
+        ttk.Label(left,text="Camada isolada").grid(row=0,column=0,sticky="w")
+        self.canvas=tk.Canvas(left,width=min(500,self.edit.image.width*self.zoom),
+            height=min(440,self.edit.image.height*self.zoom),bg="#777",highlightthickness=0)
+        self.canvas.grid(row=1,column=0,sticky="nsew")
+        vs=ttk.Scrollbar(left,orient="vertical",command=self.canvas.yview);vs.grid(row=1,column=1,sticky="ns")
+        hs=ttk.Scrollbar(left,orient="horizontal",command=self.canvas.xview);hs.grid(row=2,column=0,sticky="ew")
+        self.canvas.configure(xscrollcommand=hs.set,yscrollcommand=vs.set,
+            scrollregion=(0,0,self.edit.image.width*self.zoom,self.edit.image.height*self.zoom))
+        for button,restore in ((1,False),(3,True)):
+            self.canvas.bind(f"<Button-{button}>",lambda e,r=restore:self.start(e,r))
+            self.canvas.bind(f"<B{button}-Motion>",self.drag)
+            self.canvas.bind(f"<ButtonRelease-{button}>",self.finish_stroke)
+        self.canvas.bind("<Motion>",self.inspect)
+        self.info=tk.StringVar(value=f"{self.edit.image.width} × {self.edit.image.height} px")
+        ttk.Label(left,textvariable=self.info).grid(row=3,column=0,sticky="w",pady=4)
+        ttk.Checkbutton(left,text="Mostrar grade",variable=self.grid,command=self.draw).grid(row=4,column=0,sticky="w")
+        ttk.Label(right,text=f"Prévia da pose • {self.clip.name}").pack(anchor="w")
+        ttk.Label(right,text=f"Quadro {self.frame+1}").pack(anchor="w")
+        self.preview=tk.Canvas(right,width=288,height=288,bg="#808080",highlightthickness=0)
+        self.preview.pack(pady=4)
+        bar=ttk.Frame(self,padding=10);bar.pack(fill="x")
+        for label,command in (("Desfazer",self.undo),("Refazer",self.redo),("Restaurar tudo",self.reset)):
+            ttk.Button(bar,text=label,command=command).pack(side="left",padx=3)
+        ttk.Button(bar,text="Cancelar",command=self.destroy).pack(side="right",padx=3)
+        ttk.Button(bar,text="Aplicar a todas as ações",command=self.apply).pack(side="right",padx=3)
+        self.bind("<Control-z>",lambda _:self.undo())
+        self.bind("<Control-y>",lambda _:self.redo())
+        self.bind("<Escape>",lambda _:self.destroy())
+        self.draw()
+        self.grab_set();self.wait_window(self)
+
+    def point(self,e):
+        return (int(self.canvas.canvasx(e.x)//self.zoom),int(self.canvas.canvasy(e.y)//self.zoom))
+
+    def inspect(self,e):
+        x,y=self.point(e)
+        if 0<=x<self.edit.image.width and 0<=y<self.edit.image.height:
+            self.info.set(f"X: {x}  Y: {y}   RGBA: {self.edit.image.getpixel((x,y))}")
+
+    def start(self,e,restore):
+        self.last=self.point(e);self.restore=restore
+        self.edit.begin();self.edit.stroke(self.last,self.last,restore);self.draw();self.inspect(e)
+
+    def drag(self,e):
+        if self.last is None:return
+        point=self.point(e)
+        if point!=self.last:
+            self.edit.stroke(self.last,point,self.restore);self.last=point;self.draw()
+        self.inspect(e)
+
+    def finish_stroke(self,_):
+        self.edit.end();self.last=None
+
+    def undo(self):
+        self.finish_stroke(None);self.edit.undo();self.draw()
+
+    def redo(self):
+        self.finish_stroke(None);self.edit.redo();self.draw()
+
+    def reset(self):
+        self.finish_stroke(None);self.edit.reset();self.draw()
+
+    def draw(self):
+        im=self.edit.image
+        # Checkerboard makes fully transparent pixels unambiguous.
+        board=Image.new("RGBA",im.size)
+        board.putdata([(180,180,180,255) if (x+y)%2==0 else (110,110,110,255)
+                       for y in range(im.height) for x in range(im.width)])
+        board.alpha_composite(im)
+        img=board.resize((im.width*self.zoom,im.height*self.zoom),Image.Resampling.NEAREST)
+        self.photo=ImageTk.PhotoImage(img,master=self)
+        self.canvas.delete("all");self.canvas.create_image(0,0,anchor="nw",image=self.photo)
+        if self.grid.get() and self.zoom>=5:
+            for x in range(0,img.width+1,self.zoom):self.canvas.create_line(x,0,x,img.height,fill="#606060")
+            for y in range(0,img.height+1,self.zoom):self.canvas.create_line(0,y,img.width,y,fill="#606060")
+        self.rig.part(self.name).png=encode_png(im)
+        self.rig._cache.clear()
+        rendered=self.rig.render(self.clip,self.frame)
+        scale=min(288/rendered.width,288/rendered.height)
+        rendered=rendered.resize((max(1,round(rendered.width*scale)),max(1,round(rendered.height*scale))),Image.Resampling.NEAREST)
+        self.preview_photo=ImageTk.PhotoImage(rendered,master=self)
+        self.preview.delete("all");self.preview.create_image(144,144,image=self.preview_photo)
+
+    def apply(self):
+        if not self.edit.image.getchannel("A").getbbox():
+            messagebox.showerror("Editar pixels","A camada não pode ficar totalmente transparente.",parent=self)
+            return
+        if self.edit.changed:self.result=self.edit.image.copy()
         self.destroy()
 
 
@@ -131,7 +244,8 @@ class RigWindow(tk.Toplevel):
         self.layer_list.pack(fill="both",expand=True,pady=5)
         self.layer_list.bind("<<ListboxSelect>>",self.layer_select)
         for title,cb in (("Importar PNG",lambda:self.import_part(False)),("Recortar polígono",lambda:self.import_part(True)),
-                         ("Recortar quadro aberto",self.cut_current_frame),("Substituir imagem",self.replace_part),("Excluir camada",self.delete_part)):
+                         ("Recortar quadro aberto",self.cut_current_frame),("Editar pixels",self.edit_pixels),
+                         ("Substituir imagem",self.replace_part),("Excluir camada",self.delete_part)):
             self.button(layers,title,cb,side="top",fill="x",pady=2)
         order=ttk.Frame(layers);order.pack(fill="x",pady=4)
         self.button(order,"↑ Fundo",lambda:self.move_layer(-1),expand=True,fill="x")
@@ -382,6 +496,16 @@ class RigWindow(tk.Toplevel):
         if not name:return
         self.mutate(lambda:self.rig.add_part(name,piece,origin=origin))
         self.selected=name.strip();self.mode.set("rest");self.refresh()
+
+    def edit_pixels(self):
+        if not self.selected:
+            raise RigError("Selecione uma camada para editar.")
+        self.stop()
+        selected=self.selected
+        dialog=PixelDialog(self,selected)
+        if dialog.result is not None:
+            image=dialog.result
+            self.mutate(lambda:setattr(self.rig.part(selected),"png",encode_png(image)))
 
     def replace_part(self):
         if not self.selected:return

@@ -252,3 +252,34 @@ anterior:
 ```
 
 Abra `puff-review-wing-fix/puff.sprite` no Sprite Studio.
+
+### Ajustar manualmente o recorte (mesma camada em todas as animações)
+
+Abra `models/puff-small.rig.json` em **Rig 2D**. Escolha uma ação e
+quadro para visualizar o problema, selecione a camada `asa-proxima` (ou
+outra peça que realmente contenha o pixel indevido) e clique **Editar
+pixels**.
+
+- Botão esquerdo: apaga o pixel; arraste para apagar vários.
+- Botão direito: restaura pixels da imagem que foi aberta no diálogo.
+- Desfazer/Refazer e Restaurar tudo operam somente na edição atual.
+- A prévia mostra o efeito da edição no quadro escolhido.
+- **Aplicar a todas as ações** troca somente a imagem da camada no
+  rig aberto, preservando dimensões, pivô, hierarquia e keyframes.
+  O botão **Cancelar** descarta todas as alterações do diálogo.
+
+Salve com **Salvar como** em `models/puff-small-manual.rig.json`,
+mantendo o master fornecido intacto. Gere uma nova coleção com o seu
+master corrigido (o script não sobrescreve uma pasta existente):
+
+```powershell
+.\.venv\Scripts\python.exe .\build_puff_collection.py --master .\models\puff-small-manual.rig.json --output .\puff-review-manual
+```
+
+Abra `puff-review-manual/puff.sprite` no editor tradicional. Todos os
+movimentos derivados do master recebem a edição, incluindo as variantes
+Big, aquáticas, horizontais e seus espelhamentos; as quatro ações com
+arte própria preservada não são alteradas. O construtor mantém a lógica
+de posicionamento automático dos movimentos horizontais. Se o defeito
+aparecer na prévia mesmo com a asa limpa, confira também tronco/cabeça:
+o editor não presume em qual camada estava o pixel claro.
