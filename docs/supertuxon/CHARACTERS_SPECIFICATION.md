@@ -1,6 +1,6 @@
 # SupertuxON — Personagens jogáveis e seleção
 
-**Revisão:** 0.3 — Puff selecionável para testes experimentais  
+**Revisão:** 0.4 — caminhada e escalada revisadas após teste no Windows  
 **Status:** novo foco do projeto. O desenvolvedor compilou e executou o jogo no Windows e relatou que o multiplayer local já satisfaz suas expectativas. Preservar o comportamento multiplayer existente. Não há, nesta etapa, requisito de modificar câmera, limite de jogadores, controles, colisões, progressão ou regras de respawn.
 
 ## 1. Objetivo
@@ -128,3 +128,13 @@ O pacote agora cobre **266 de 266 nomes de ação** do contrato atual: 46 açõe
 2. No menu Multiplayer > Gerenciar jogadores > Jogador N, alternar Personagem para Puff; iniciar/reiniciar uma fase para aplicar. Testar P1 Tux/P2 Puff e P1 Puff/P2 Tux.
 3. Conferir proporções em pé e em movimento, alinhamento ao chão, direção, salto, queda e dano/morte/respawn. Testar em especial crescer, nadar/crescer na água, escalar/crescer em escadas, slidegrow, backflip, buttjump e transformação de pedra. Testar todas as flores/bonus, mudança de setor e avanço de fase.
 4. Voltar ao menu após sair da partida e confirmar persistência da escolha. Se Puff não aparecer, conferir branch, arquivos de dados e logs de carregamento antes de alterar código.
+
+
+## 12. Revisão de arte 04 — caminhada e corda (feedback do teste)
+
+Problemas relatados pelo desenvolvedor: na caminhada (não corrida), os pés não completavam o ciclo alternado; ao subir na corda, a pose parecia estática e semelhante a um salto.
+
+- `walk-small-v2.png` e `walk-big-v2.png`: oito quadros distintos por forma, alternando pé próximo e distante (com sombreamento identificável), ciclo de 16 FPS. Caminhada esquerda espelhada com o mesmo FPS; corrida intocada.
+- `climb-v2.png`: quatro quadros por forma a 10 FPS. Duas poses originais de costas para o jogador, agarrando o eixo da corda, e seus espelhamentos, alternando nitidamente asas e pés. A transição `climbgrow` utiliza a mesma postura, incluindo forma intermediária; sequência continua finita.
+- O motor existente pausa a animação quando a velocidade física na escalada é zero e retoma quando há movimento fora da transformação. A arte anterior era pouco diferenciada. Não foi alterada a física nem o C++ neste lote; caso o Puff continue realmente congelado ao subir, comparar com o Tux na mesma corda e investigar o estado de pausa em execução.
+- A validação estática passou com 266/266 ações, 23 PNGs referenciados e 83 regiões de quadro distintas. Confirmados oito quadros diferentes por caminhada e quatro por escalada em cada forma, além da correspondência pixel a pixel das 26 novas regiões com os respectivos quadros. O validador exige esses ciclos e repetição infinita das variantes. A fluidez e o vínculo visual com a corda continuam em validação de gameplay.

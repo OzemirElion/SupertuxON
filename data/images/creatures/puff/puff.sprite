@@ -54,15 +54,21 @@
     (mirror-action "small-scratch-right"))
   (action
     (name "small-walk-right")
-    (fps 12.0)
+    (fps 16.0)
     (hitbox 16 26 32 32)
-    (images "small/walk-0.png"
-            "small/walk-1.png"
-            "small/walk-2.png"
-            "small/walk-3.png"))
+    (regions
+      (region "atlas/walk-small-v2.png" 2 2 64 64)
+      (region "atlas/walk-small-v2.png" 70 2 64 64)
+      (region "atlas/walk-small-v2.png" 138 2 64 64)
+      (region "atlas/walk-small-v2.png" 206 2 64 64)
+      (region "atlas/walk-small-v2.png" 2 70 64 64)
+      (region "atlas/walk-small-v2.png" 70 70 64 64)
+      (region "atlas/walk-small-v2.png" 138 70 64 64)
+      (region "atlas/walk-small-v2.png" 206 70 64 64)
+    ))
   (action
     (name "small-walk-left")
-    (fps 12.0)
+    (fps 16.0)
     (hitbox 16 26 32 32)
     (mirror-action "small-walk-right"))
   (action
@@ -161,8 +167,10 @@
     (fps 10.0)
     (hitbox 16 26 32 32)
     (regions
-      (region "atlas/land.png" 302 2 64 64)
-      (region "atlas/land.png" 402 2 64 64)
+      (region "atlas/climb-v2.png" 2 2 64 64)
+      (region "atlas/climb-v2.png" 70 2 64 64)
+      (region "atlas/climb-v2.png" 138 2 64 64)
+      (region "atlas/climb-v2.png" 206 2 64 64)
     ))
   (action
     (name "small-climb-left")
@@ -292,15 +300,21 @@
     (mirror-action "big-scratch-right"))
   (action
     (name "big-walk-right")
-    (fps 12.0)
+    (fps 16.0)
     (hitbox 16 14 32 64)
-    (images "big/walk-0.png"
-            "big/walk-1.png"
-            "big/walk-2.png"
-            "big/walk-3.png"))
+    (regions
+      (region "atlas/walk-big-v2.png" 2 2 64 88)
+      (region "atlas/walk-big-v2.png" 70 2 64 88)
+      (region "atlas/walk-big-v2.png" 138 2 64 88)
+      (region "atlas/walk-big-v2.png" 206 2 64 88)
+      (region "atlas/walk-big-v2.png" 2 94 64 88)
+      (region "atlas/walk-big-v2.png" 70 94 64 88)
+      (region "atlas/walk-big-v2.png" 138 94 64 88)
+      (region "atlas/walk-big-v2.png" 206 94 64 88)
+    ))
   (action
     (name "big-walk-left")
-    (fps 12.0)
+    (fps 16.0)
     (hitbox 16 14 32 64)
     (mirror-action "big-walk-right"))
   (action
@@ -399,10 +413,10 @@
     (fps 10.0)
     (hitbox 16 14 32 64)
     (regions
-      (region "atlas/land.png" 302 94 64 88)
-      (region "atlas/land.png" 402 94 64 88)
-      (region "atlas/finish.png" 402 94 64 88)
-      (region "atlas/land.png" 402 94 64 88)
+      (region "atlas/climb-v2.png" 2 94 64 88)
+      (region "atlas/climb-v2.png" 70 94 64 88)
+      (region "atlas/climb-v2.png" 138 94 64 88)
+      (region "atlas/climb-v2.png" 206 94 64 88)
     ))
   (action
     (name "big-climb-left")
@@ -586,14 +600,14 @@
     (loops 1)
     (hitbox 16 14 32 64)
     (regions
-      (region "atlas/transitions.png" 102 2 64 88)
-      (region "atlas/transitions.png" 102 2 64 88)
-      (region "atlas/finish.png" 202 94 64 88)
-      (region "atlas/finish.png" 202 94 64 88)
-      (region "atlas/land.png" 302 94 64 88)
-      (region "atlas/land.png" 302 94 64 88)
-      (region "atlas/land.png" 302 94 64 88)
-      (region "atlas/land.png" 302 94 64 88)
+      (region "atlas/climb-v2.png" 2 186 64 88)
+      (region "atlas/climb-v2.png" 2 186 64 88)
+      (region "atlas/climb-v2.png" 70 186 64 88)
+      (region "atlas/climb-v2.png" 70 186 64 88)
+      (region "atlas/climb-v2.png" 2 94 64 88)
+      (region "atlas/climb-v2.png" 2 94 64 88)
+      (region "atlas/climb-v2.png" 2 94 64 88)
+      (region "atlas/climb-v2.png" 2 94 64 88)
     ))
   (action
     (name "climbgrow-left")

@@ -107,6 +107,11 @@ def validate(root):
                 types["clone"] += 1
         else:
             frames = fields[source]
+            if re.fullmatch(r"(small|big)-(walk|climb)-right", name):
+                expected = 8 if "-walk-" in name else 4
+                unique_frames = {tuple(f) if isinstance(f, list) else f for f in frames}
+                if len(frames) != expected or len(unique_frames) != expected:
+                    raise ValueError(f"{name}: expected {expected} distinct cycle frames")
             sizes = []
             for f in frames:
                 if source == "images":
@@ -140,6 +145,10 @@ def validate(root):
         if name.startswith(("grow-", "swimgrow-", "climbgrow-", "slidegrow-")):
             if loops != 1 or count < 3:
                 raise ValueError(f"{name}: growth must be finite and use multiple frames")
+        if re.fullmatch(r"(small|big|fire|ice|air|earth)-(walk|climb)-(left|right)", name):
+            expected = 8 if "-walk-" in name else 4
+            if count != expected or loops != -1:
+                raise ValueError(f"{name}: cycle must contain {expected} frames and loop indefinitely")
         resolved[name] = dims, count, fps, loops
     print(f"PASS — {len(actions)}/{len(reference)} actions; "
           f"{types['direct']} direct, {types['mirror']} mirrored, {types['clone']} cloned; "
