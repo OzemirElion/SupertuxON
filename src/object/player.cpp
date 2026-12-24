@@ -43,6 +43,7 @@
 #include "supertux/constants.hpp"
 #include "supertux/game_session.hpp"
 #include "supertux/gameconfig.hpp"
+#include "supertux/globals.hpp"
 #include "supertux/resources.hpp"
 #include "supertux/sector.hpp"
 #include "supertux/tile.hpp"
@@ -158,8 +159,17 @@ const int MAX_ICE_BULLETS  = 2;
 } // namespace
 
 Player::Player(PlayerStatus& player_status, const std::string& name_, int player_id) :
-  MovingSprite({0, 0}, "images/creatures/tux/tux.sprite", 9001, COLGROUP_MOVING),
+  Player(player_status, name_, player_id,
+         CharacterCatalog::resolve(g_config ? g_config->player_characters.requested(player_id)
+                                            : CharacterCatalog::default_character()))
+{
+}
+
+Player::Player(PlayerStatus& player_status, const std::string& name_, int player_id,
+               const CharacterCatalog::Definition& character) :
+  MovingSprite({0, 0}, character.sprite_path, 9001, COLGROUP_MOVING),
   m_id(player_id),
+  m_character_id(character.id),
   m_target(nullptr),
   m_deactivated(false),
   m_controller(&InputManager::current()->get_controller(player_id)),
@@ -225,9 +235,6 @@ Player::Player(PlayerStatus& player_status, const std::string& name_, int player
   m_grabbed_object(nullptr),
   m_grabbed_object_remove_listener(new GrabListener(*this)),
   m_released_object(false),
-  // if/when we have complete penny gfx, we can
-  // load those instead of Tux's sprite in the
-  // constructor
   m_swimming_angle(0),
   m_swimming_accel_modifier(100.f),
   m_water_jump(false),

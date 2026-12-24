@@ -124,6 +124,18 @@ public:
   inline bool has_action(const std::string& name) const { return m_data.get_action(name); }
   inline size_t get_actions_count() const { return m_data.actions.size(); }
 
+  /** Check that a replacement sprite covers every action of the reference. */
+  bool has_all_actions_from(const Sprite& reference) const
+  {
+    for (const auto& entry : reference.m_data.actions)
+    {
+      const auto* action = m_data.get_action(entry.first);
+      if (!action || action->surfaces.empty())
+        return false;
+    }
+    return true;
+  }
+
   inline bool load_successful() const { return m_data.m_load_successful; }
 
 private:

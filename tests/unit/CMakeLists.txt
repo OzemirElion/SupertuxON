@@ -33,6 +33,8 @@ make_unit_test(CollisionTest SOURCE collision_test.cpp
   EXTERNAL math/rectf.cpp
   LIBRARIES SDL3 glm DEFINITIONS GLM_ENABLE_EXPERIMENTAL)
 
+make_unit_test(CharacterCatalogTest SOURCE character_catalog_test.cpp)
+
 message("ALL TESTS: ${all_test_targets}")
 
 add_custom_target(tests DEPENDS ${all_test_targets})

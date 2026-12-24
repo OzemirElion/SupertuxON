@@ -142,6 +142,7 @@ Config::Config() :
   multiplayer_multibind(false),
   multiplayer_buzz_controllers(true),
   multiplayer_no_limit(false),
+  player_characters(),
   touch_haptic_feedback(true),
   touch_just_directional(true),
   repository_url()
@@ -299,6 +300,23 @@ Config::load()
   config_mapping.get("multiplayer_multibind", multiplayer_multibind);
   config_mapping.get("multiplayer_buzz_controllers", multiplayer_buzz_controllers);
   config_mapping.get("multiplayer_no_limit", multiplayer_no_limit);
+
+  player_characters.clear();
+  std::optional<ReaderCollection> character_mapping;
+  if (config_mapping.get("player_characters", character_mapping))
+  {
+    for (const auto& node : character_mapping->get_objects())
+    {
+      if (node.get_name() != "player")
+        continue;
+
+      auto player = node.get_mapping();
+      int slot = -1;
+      std::string character_id;
+      if (player.get("slot", slot) && player.get("character", character_id))
+        player_characters.set_requested(slot, character_id);
+    }
+  }
   config_mapping.get("preferred_text_editor", preferred_text_editor);
 
   std::optional<ReaderMapping> config_video_mapping;
@@ -480,6 +498,16 @@ Config::save()
   writer.write("multiplayer_multibind", multiplayer_multibind);
   writer.write("multiplayer_buzz_controllers", multiplayer_buzz_controllers);
   writer.write("multiplayer_no_limit", multiplayer_no_limit);
+
+  writer.start_list("player_characters");
+  for (const auto& entry : player_characters.entries())
+  {
+    writer.start_list("player");
+    writer.write("slot", entry.first);
+    writer.write("character", entry.second);
+    writer.end_list("player");
+  }
+  writer.end_list("player_characters");
   writer.write("preferred_text_editor", preferred_text_editor);
 
   writer.start_list("interface_colors");

@@ -1,6 +1,6 @@
 # SupertuxON — Personagens jogáveis e seleção
 
-**Revisão:** 0.1 — proposta de arquitetura  
+**Revisão:** 0.2 — conceito aprovado e base de catálogo implementada  
 **Status:** novo foco do projeto. O desenvolvedor compilou e executou o jogo no Windows e relatou que o multiplayer local já satisfaz suas expectativas. Preservar o comportamento multiplayer existente. Não há, nesta etapa, requisito de modificar câmera, limite de jogadores, controles, colisões, progressão ou regras de respawn.
 
 ## 1. Objetivo
@@ -75,4 +75,25 @@ Não confundir `player_id` (slot/controlador), UID (objeto) e `character_id` (id
 - Persistência: por slot da configuração, por perfil/save ou apenas por sessão.
 - Escopo de mapa-múndi, sons e cutscenes: manter originais no protótipo ou produzir recursos próprios.
 
-Esta especificação é uma proposta técnica, não implementação. Nenhum arquivo de gameplay ou de arte foi editado.
+## 8. Primeira implementação — catálogo e preferências
+
+O conceito original de Puff (papagaio-do-mar) foi aprovado pelo desenvolvedor: plumagem azul-marinho e marfim, bico laranja/amarelo, pés alaranjados e topete, com formas compacta e alta. Frost, Snow e Flake permanecem candidatos futuros.
+
+- `src/supertux/character_catalog.hpp/.cpp`: catálogo centralizado de IDs estáveis, nomes, caminhos de sprite e estado de liberação. Tux é o padrão; Puff está registrado, porém deliberadamente bloqueado (`release_ready = false`).
+- `Config::player_characters`: preferências persistidas no bloco `player_characters` do arquivo de configuração; `slot` é zero-based. Configurações antigas e IDs desconhecidos resolvem para Tux. Slots não têm limite novo. Um ID conhecido mas ainda bloqueado pode ser armazenado no arquivo sem ativar seu sprite.
+- `Player`: resolve a definição na construção; guarda o ID visual independentemente de controles e nomes de script. A preferência vale para novas instâncias (nova fase/reinício ou novo jogador), não para respawn que reutiliza a mesma instância.
+- Menu Multiplayer > Manage Players > Player N: mostra o personagem escolhido para a próxima fase. Quando existir outro personagem disponível, o item será interativo e percorrerá as opções, salvando a preferência. Enquanto só houver Tux, é uma linha informativa. Tradução inicial pt_BR incluída.
+- A preferência pertence ao slot numérico, não ao dispositivo. Se o motor renumerar um jogador que já existe, sua aparência não muda durante aquela instância; numa nova instância vale a preferência do slot atual. Dois jogadores poderão escolher o mesmo personagem. Mapa-múndi, sons, cutscenes, controles, física, limites e regras de multiplayer permanecem como antes.
+- Para liberar novos personagens, o registro exibe apenas recursos marcados como prontos e cujo sprite carregue com sucesso e tenha todas as ações do sprite de referência com frames. Essa checagem é uma defesa inicial, não certifica as imagens, os tempos de transição, a qualidade visual, o alinhamento ou hitboxes; os testes de integração do pacote continuam indispensáveis.
+
+### Validação
+
+`CharacterCatalogTest` está integrado aos testes CMake e não depende de SDL. Abrange defaults, ID inválido, preservação de preferências independentes, duplicidade, slots adicionais e o bloqueio de liberação do Puff. O teste pode ser compilado isoladamente com C++17.
+
+Passos para validação do build Windows:
+1. Compilar o alvo `supertux2` em Debug usando a configuração vcpkg existente.
+2. Em Multiplayer > Manage Players, abrir P1 e P2 e verificar a linha Personagem; deve indicar Tux e não oferecer opção quebrada.
+3. Jogar solo e em cooperação, testar power-ups, morte, reinício, troca de fase e adicionar/remover o segundo jogador. O comportamento deve ser idêntico ao anterior.
+4. Salvar/reabrir configurações antigas e conferir que o personagem padrão não mudou.
+
+A implementação ainda não inclui arte utilizável do Puff. A fase seguinte será produzir e validar o pacote de sprites e então liberar seu ID no catálogo.

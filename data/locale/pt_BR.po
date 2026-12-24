@@ -5792,3 +5792,7 @@ msgstr "Mapa-múndi alvo"
 #: src/worldmap/teleporter.hpp:33
 msgid "Teleporter"
 msgstr "Tele-transportador"
+
+#: src/supertux/menu/multiplayer_player_menu.cpp
+msgid "Character (next level): {}"
+msgstr "Personagem (próxima fase): {}"

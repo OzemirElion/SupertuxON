@@ -18,6 +18,7 @@
 
 #include "moving_sprite.hpp"
 #include "sprite/sprite_ptr.hpp"
+#include "supertux/character_catalog.hpp"
 #include "supertux/direction.hpp"
 #include "supertux/moving_object.hpp"
 #include "supertux/object_remove_listener.hpp"
@@ -96,6 +97,7 @@ public:
   virtual GameObjectClasses get_class_types() const override { return MovingObject::get_class_types().add(typeid(Player)); }
 
   inline int get_id() const { return m_id; }
+  const std::string& get_character_id() const { return m_character_id; }
   void set_id(int id);
 
   virtual int get_layer() const override { return LAYER_OBJECTS + 1; }
@@ -522,7 +524,11 @@ private:
   void stop_rolling(bool violent = true);
 
 private:
+  Player(PlayerStatus& player_status, const std::string& name, int player_id,
+         const CharacterCatalog::Definition& character);
+
   int m_id;
+  const std::string m_character_id;
   std::unique_ptr<UID> m_target; /**< (Multiplayer) If not null, then the player does not exist in game and is offering the player to spawn at that player's position */
   bool m_deactivated;
 

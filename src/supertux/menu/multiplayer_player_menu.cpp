@@ -38,6 +38,24 @@ MultiplayerPlayerMenu::MultiplayerPlayerMenu(int player_id)
   add_label(fmt::format(_("Player {}"), player_id + 1));
   add_hl();
 
+  const auto& selected = CharacterCatalog::resolve(g_config->player_characters.requested(player_id));
+  const auto character_label = fmt::format(fmt::runtime(_("Character (next level): {}")), selected.name);
+  if (&CharacterCatalog::next_available(selected) == &selected)
+  {
+    // Do not present an interactive selector until another character is ready.
+    add_inactive(character_label, true);
+  }
+  else
+  {
+    add_entry(character_label, [player_id] {
+      const auto& current = CharacterCatalog::resolve(g_config->player_characters.requested(player_id));
+      const auto& next = CharacterCatalog::next_available(current);
+      g_config->player_characters.set_requested(player_id, next.id);
+      g_config->save();
+      MenuManager::instance().set_menu(std::make_unique<MultiplayerPlayerMenu>(player_id));
+    });
+  }
+
   add_toggle(-1, _("Play with the keyboard"), &InputManager::current()->m_uses_keyboard[player_id])
     .set_help(_("Don't automatically bind controllers to this player, and spawn it even if it has no controller."));
 

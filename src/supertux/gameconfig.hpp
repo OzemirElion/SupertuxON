@@ -22,6 +22,7 @@
 #include "control/keyboard_config.hpp"
 #include "math/size.hpp"
 #include "math/vector.hpp"
+#include "supertux/character_catalog.hpp"
 #include "video/drawing_context.hpp"
 #include "video/video_system.hpp"
 
@@ -192,6 +193,7 @@ public:
   bool multiplayer_multibind;
   bool multiplayer_buzz_controllers;
   bool multiplayer_no_limit;
+  CharacterCatalog::Preferences player_characters;
 
   std::string repository_url;
 
