@@ -97,3 +97,8 @@ Passos para validação do build Windows:
 4. Salvar/reabrir configurações antigas e conferir que o personagem padrão não mudou.
 
 A implementação ainda não inclui arte utilizável do Puff. A fase seguinte será produzir e validar o pacote de sprites e então liberar seu ID no catálogo.
+
+
+## 9. Protótipo artístico 01 — repouso e caminhada
+
+O desenvolvedor confirmou no Windows que a implementação do catálogo compilou e funcionou após reconfigurar o CMake. O conjunto artístico inicial em `data/images/creatures/puff/` contém dez PNGs RGBA originais: cinco por tamanho (uma pose de repouso e quatro quadros de caminhada), com oito ações incluindo espelhamento. Os quadros foram redimensionados à mesma escala, alinhados à linha de chão e verificados quanto a dimensões e transparência. A passada e os timings ainda são provisórios. Não foi feito teste do Puff em execução, pois o manifesto permanece incompleto e o catálogo mantém o personagem bloqueado. Próximo lote: salto, queda e corrida, seguido pelos demais estados e transformações.
