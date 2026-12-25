@@ -418,7 +418,7 @@ class RigWindow(tk.Toplevel):
         filename=filedialog.askopenfilename(parent=self,filetypes=[("Projeto rig","*.rig.json"),("JSON","*.json")])
         if filename:
             data=json.loads(Path(filename).read_text(encoding="utf-8"))
-            project=RigCollection.from_dict(data) if data.get("version")==2 else Rig.from_dict(data)
+            project=RigCollection.load(filename) if data.get("version") in (2,3) else Rig.from_dict(data)
             self.stop();self.path=Path(filename)
             self.collection=project if isinstance(project,RigCollection) else None
             self.group=None;self.action_name=None;self.histories={}
@@ -435,10 +435,13 @@ class RigWindow(tk.Toplevel):
         self.selected=None;self.clip_name=next(iter(self.rig.clips));self.frame=0;self.refresh()
 
     def save(self,ask=False):
-        if self.path is None or ask:
+        external=self.path is not None and self.path.is_file() and json.loads(self.path.read_text(encoding="utf-8")).get("version")==3
+        if self.path is None or ask or external:
             filename=filedialog.asksaveasfilename(parent=self,defaultextension=".rig.json",filetypes=[("Projeto rig","*.rig.json")])
             if not filename:return False
             path=Path(filename)
+            if path.is_file() and json.loads(path.read_text(encoding="utf-8")).get("version")==3:
+                raise ValueError("Salve as alterações do Rig 2D em um novo JSON; não sobrescreva o manifesto de PNGs.")
         else:path=self.path
         (self.collection or self.rig).save(path);self.path=path;self.saved=self.document_snapshot();self.update_status();return True
 

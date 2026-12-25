@@ -3,8 +3,8 @@ from pathlib import Path
 import json
 import os
 import tempfile
-from PIL import ImageOps
-from rig_model import Rig, Clip, Transform, RigError
+from PIL import Image, ImageOps
+from rig_model import Rig, Clip, Transform, RigError, encode_png
 
 
 class RigCollection:
@@ -37,7 +37,28 @@ class RigCollection:
 
     @classmethod
     def load(cls,path):
-        return cls.from_dict(json.loads(Path(path).read_text(encoding="utf-8")))
+        path=Path(path).resolve()
+        data=json.loads(path.read_text(encoding="utf-8"))
+        if data.get("version")==3 and data.get("kind")=="puff-parts-collection":
+            root=path.parent
+            for rig in data["rigs"].values():
+                for part in rig["parts"]:
+                    rel=part.pop("file")
+                    declared=part.pop("size")
+                    p=Path(rel)
+                    if (p.is_absolute() or ".." in p.parts or "\\" in rel
+                            or ":" in rel or p.suffix.lower()!=".png"
+                            or p.parts[0] not in ("parts","frames")):
+                        raise RigError(f"Invalid external PNG path: {rel}")
+                    asset=(root/p).resolve()
+                    if not asset.is_relative_to(root):
+                        raise RigError(f"External PNG outside collection: {rel}")
+                    with Image.open(asset) as im:
+                        if im.format!="PNG" or list(im.size)!=declared or max(im.size)>2048:
+                            raise RigError(f"PNG size/format changed: {rel}; keep the original canvas")
+                        part["png"]=encode_png(im)
+            data.update(version=2,kind="puff-rig-collection")
+        return cls.from_dict(data)
 
     def save(self,path):
         self.validate()

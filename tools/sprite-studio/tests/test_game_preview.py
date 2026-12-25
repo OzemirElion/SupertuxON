@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from PIL import Image
 
-from launch_puff_preview import MARKER, PUFF_REL, prepare_overlay
+from launch_puff_preview import MARKER, PUFF_REL, prepare_overlay, prune_preview_backups
 
 SPRITE='''(supertux-sprite
   (action (name "small-stand-right") (fps 10) (hitbox 0 0 4 4)
@@ -46,6 +46,16 @@ class GamePreviewTests(unittest.TestCase):
         backup=next(self.profile.parent.glob("puff-preview-backup-*"))
         self.assertEqual((backup/"puff/atlas/frame.png").read_bytes(),previous)
         self.assertEqual((self.original/"atlas/frame.png").read_bytes(),self.before)
+
+    def test_prune_only_generated_backups(self):
+        target=prepare_overlay(self.review/"puff.sprite",self.data,self.profile)
+        prepare_overlay(self.review/"puff.sprite",self.data,self.profile)
+        unrelated=self.profile.parent/"puff-preview-backup-unrelated"
+        unrelated.mkdir()
+        (unrelated/"keep.txt").write_text("keep")
+        prune_preview_backups(self.profile.parent)
+        self.assertEqual(list(self.profile.parent.glob("puff-preview-backup-*")),[unrelated])
+        self.assertTrue((target/"puff.sprite").is_file())
 
     def test_refuse_unmarked_existing_profile(self):
         self.profile.mkdir(parents=True)

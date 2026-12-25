@@ -8,6 +8,7 @@ in their original locations.
 from pathlib import Path
 import argparse
 import shutil
+import re
 import subprocess
 import tempfile
 
@@ -105,12 +106,28 @@ def prepare_overlay(sprite, data, profile):
     return target
 
 
+def prune_preview_backups(parent):
+    """Remove only backups made by the test overlay launcher."""
+    parent=Path(parent).resolve()
+    for path in parent.iterdir():
+        if (not re.fullmatch(r"puff-preview-backup-[a-zA-Z0-9_-]+",path.name)
+                or path.is_symlink() or path.resolve()!=path or not path.is_dir()):
+            continue
+        if {p.name for p in path.iterdir()}!={"puff"}:continue
+        puff=path/"puff"
+        if puff.is_symlink() or puff.resolve()!=puff or not (puff/"puff.sprite").is_file():
+            continue
+        shutil.rmtree(path)
+        print(f"Removed old preview backup: {path}")
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--sprite",type=Path,required=True,help="Exact review .sprite opened in the editor")
     p.add_argument("--exe",type=Path,default=ROOT/"build/Debug/supertux2.exe")
     p.add_argument("--data",type=Path,default=ROOT/"data")
     p.add_argument("--profile",type=Path,default=ROOT/"build/puff-test-user")
+    p.add_argument("--prune-backups",action="store_true",help="After validation, remove old generated test overlay backups")
     p.add_argument("--prepare-only",action="store_true",help="Prepare the overlay without launching the game")
     args=p.parse_args()
     try:
@@ -118,6 +135,7 @@ def main():
         if not args.prepare_only and not exe.is_file():
             raise ValueError(f"Executable not found: {exe}; use --exe to specify it")
         prepare_overlay(args.sprite,args.data,args.profile)
+        if args.prune_backups:prune_preview_backups(args.profile.resolve().parent)
         if not args.prepare_only:
             print(f"Launching with isolated test profile: {args.profile.resolve()}",flush=True)
             result=subprocess.run([str(exe),"--userdir",str(args.profile.resolve())],cwd=exe.parent)

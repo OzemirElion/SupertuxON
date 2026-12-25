@@ -434,3 +434,55 @@ Use a primeira opção para regenerar também essas transições, caso não
 precise manter alterações específicas da coleção. Escolha o caminho
 do JSON realmente editado e uma pasta de saída que ainda não exista.
 Nenhuma das duas opções exige recompilar o jogo ou o editor.
+
+## Puff atual — coleção modular em PNG (fluxo recomendado)
+
+Feche o jogo e salve alterações pendentes do editor. Consolide a coleção
+mais recente que realmente aprovou (não o master de referência):
+
+```powershell
+.\.venv\Scripts\python.exe .\puff_parts.py --collection .\puff-review-big-neck-fix\rigs\puff-complete.rig.json --clean-old
+```
+
+O comando cria `puff-current/` e verifica cada quadro das 266 ações
+antes de remover as pastas de revisão anteriores `puff-review*` que
+tenham manifesto e pasta de rigs. **Essas pastas são excluídas**, não
+arquivadas; salve ajustes específicos que deseje preservar na coleção
+de entrada antes de prosseguir. Ajustes feitos somente no .sprite
+não são importados automaticamente. Não apaga os mestres em `models/`,
+os dados ativos do jogo nem outros projetos. A nova pasta contém:
+
+- `parts/`: PNGs RGBA individuais; peças idênticas de diferentes
+  grupos compartilham o mesmo arquivo. Big e Small têm peças próprias
+  quando suas dimensões ou desenhos diferem.
+- `frames/`: quadros completos das sete ações especiais ainda não
+  articuladas (escalada, crescimentos, earth-stone).
+- `puff-parts.rig.json`: manifesto v3 que referencia os PNGs e mantém
+  hierarquia, pivôs, posições, keyframes, FPS, loops e aliases.
+- `puff.sprite` e `review-atlas/`: saída renderizada pronta para teste.
+
+Recompile o Sprite Studio uma vez para abrir o manifesto v3 diretamente.
+Para editar externamente, mantenha as dimensões e a transparência de cada
+PNG, reabra o manifesto no Rig 2D e regenere a saída:
+
+```powershell
+.\.venv\Scripts\python.exe .\puff_parts.py --collection .\puff-current\puff-parts.rig.json --replace-current
+```
+
+Para editar poses no Rig 2D, abra o manifesto e grave o projeto editado
+em um JSON novo (fora de `puff-current`). O editor salva um snapshot
+autocontido v2; use-o no comando anterior no lugar do manifesto para
+reexportar os PNGs/poses, substituindo somente o pacote atual após revisão
+automática. A montagem continua sendo feita localmente, sem geração
+de imagens. A cabeça inclui crista, bico e olho; pálpebra e expressão
+de Game Over permanecem independentes.
+
+Para testar e remover backups de overlays de testes antigos:
+
+```powershell
+.\.venv\Scripts\python.exe .\launch_puff_preview.py --sprite .\puff-current\puff.sprite --prune-backups
+```
+
+A coleção mantém os sete grupos de quadros especiais, sem afirmar que
+foram convertidos em anatomia articulada. A criação de um rig traseiro
+e a conversão dos crescimentos para peças são trabalhos distintos.

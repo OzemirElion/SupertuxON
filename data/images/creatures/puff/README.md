@@ -3,7 +3,7 @@
 **Experimental in-development art.** Puff is selectable in the development branch, provided its sprite passes the engine's load and action-coverage checks. This is the first complete static animation contract, not a final polished animation release.
 
 - All 266 action names covered: 46 direct, 44 mirrored, 176 cloned.
-- 22 separate PNGs + 9 atlas PNGs = 31 RGBA PNG files in the folder; 23 PNG files and 83 frame regions are referenced by the current manifest. The 8 obsolete walking PNGs remain as prototype history but are not loaded by the current walk actions.
+- Legacy walking PNGs not loaded by the game were removed. The original Small Puff `small/walk-0.png` is retained as a required source for `build_puff_master.py`. The remaining active sprite assets are kept until the user's approved personalized collection is promoted to the game data.
 - Small vertical canvas 64×64, hitbox reference (16,26,32,32), ground y=58.
 - Big vertical canvas 64×88, hitbox reference (16,14,32,64), ground y=78.
 - Horizontal canvas 96×64, centered hitbox reference (32,16,32,32).
