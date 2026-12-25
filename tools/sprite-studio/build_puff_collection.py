@@ -90,6 +90,49 @@ def upright_clip(rig, name, spec, big=False):
     set_blinks(clip,range(3,count-3) if "scratch" in name else ())
     return clip
 
+def clean_big_torso_neck(image, strength=1.0):
+    """Remove the duplicate cheek stripe exposed by lengthening Small Puff.
+
+    Only the upper, interior navy portion of the torso is retouched.
+    The cream breast starts at the right of the neck; preserve its edge,
+    all alpha values, and the source geometry. Intermediate growth cels
+    progressively introduce the correction.
+    """
+    if image.width!=34 or not 19<=image.height<=33:
+        raise ValueError("Expected Puff torso artwork (34 px wide, 19–33 px high)")
+    strength=max(0,min(1,strength))
+    result=image.copy()
+    rows=round(4*image.height/19)+1
+    for y in range(rows):
+        sample=image.getpixel((13,y))
+        if not sample[3] or max(sample[:3])>100:
+            continue
+        for x in range(15,27):
+            r,g,b,a=image.getpixel((x,y))
+            # Cream and mixed cream/navy edge pixels, not original feathers.
+            if a and r>80 and r>b*.9:
+                rgb=tuple(round(v+(target-v)*strength)
+                          for v,target in zip((r,g,b),sample[:3]))
+                result.putpixel((x,y),(*rgb,a))
+    return result
+
+
+def repair_big_neck_collection(collection):
+    """Retouch only the shared Big torso layers in a saved collection."""
+    changed=0
+    for label in ("big","big-wide"):
+        rig=collection.rigs[label]
+        part=rig.part("tronco")
+        original=rig.image(part)
+        repaired=clean_big_torso_neck(original)
+        count=sum(original.getpixel((x,y))!=repaired.getpixel((x,y))
+                  for y in range(original.height) for x in range(original.width))
+        if count:
+            part.png=encode_png(repaired)
+        changed+=count
+    return changed
+
+
 def big_master(small):
     """Keep the approved Puff anatomy, lengthen the torso rather than feet."""
     rig=Rig.from_dict(small.as_dict()); rig.clips={}
@@ -110,6 +153,8 @@ def big_master(small):
             p.pivot_y*=new.height/im.height
             if p.name in ("asa-proxima","asa-distante"):
                 new=clean_wing_edge(new)
+            if p.name=="tronco":
+                new=clean_big_torso_neck(new)
             p.png=encode_png(new)
         p.rest.y=ymap[p.name]-ymap[p.parent] if p.parent else ymap[p.name]
     # Retarget each approved standing/gait phase with independent foot anchors.
@@ -248,6 +293,8 @@ def growth_frames(small,big,action,count,wide=False):
                          else im.resize(size,Image.Resampling.LANCZOS))
                 if p.name in ("asa-proxima","asa-distante"):
                     resized=clean_wing_edge(resized)
+                if p.name=="tronco" and size[1]>im.height:
+                    resized=clean_big_torso_neck(resized,t)
                 p.png=encode_png(resized)
             p.pivot_x=lerp(p.pivot_x,q.pivot_x,t);p.pivot_y=lerp(p.pivot_y,q.pivot_y,t)
             p.rest=Transform(*(lerp(getattr(p.rest,k),getattr(q.rest,k),t) for k in ("x","y","angle","opacity")))
@@ -363,10 +410,16 @@ def main():
     inputs=p.add_mutually_exclusive_group()
     inputs.add_argument("--master",type=Path)
     inputs.add_argument("--collection",type=Path,help="Export a complete Rig 2D collection, preserving edits to its groups")
+    p.add_argument("--repair-big-neck",action="store_true",help="Retouch Big torso layers in an existing collection; preserve baked frame groups")
     p.add_argument("--output",type=Path,default=HERE/"puff-review")
     args=p.parse_args()
+    if args.repair_big_neck and not args.collection:
+        p.error("--repair-big-neck requires --collection")
     if args.collection:
-        build(args.source.resolve(),args.output.resolve(),collection=RigCollection.load(args.collection))
+        collection=RigCollection.load(args.collection)
+        if args.repair_big_neck:
+            print(f"{repair_big_neck_collection(collection)} Big torso pixels corrected across shared groups.")
+        build(args.source.resolve(),args.output.resolve(),collection=collection)
     else:
         build(args.source.resolve(),args.output.resolve(),Rig.load(args.master or HERE/"models/puff-small.rig.json"))
 if __name__=="__main__":main()

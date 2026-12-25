@@ -407,3 +407,30 @@ cópias redundantes, pois reutilizam os mesmos quadros. O PNG contém
 um índice de regiões por ação em seus metadados de texto. Use
 `--columns` para modificar o número de colunas; o arquivo de saída deve
 ser novo para evitar sobrescritas.
+
+## Corrigir a emenda clara do pescoço do Big Puff
+
+O tronco alongado do Big Puff revelava pixels creme herdados da
+bochecha do Small Puff. A geração agora retoca apenas a faixa interna
+superior do tronco, preservando a transparência, o peito, as juntas,
+as poses e as hitboxes. A correção é aplicada ao Big, Big-wide e aos
+crescimentos articulados renderizados pelo gerador.
+
+Para gerar uma coleção nova com o master personalizado:
+
+```powershell
+.\.venv\Scripts\python.exe .\build_puff_collection.py --master .\models\puff-small-manual-torso.rig.json --output .\puff-review-big-neck-fix
+```
+
+Se já houver edições específicas na coleção completa, prefira:
+
+```powershell
+.\.venv\Scripts\python.exe .\build_puff_collection.py --collection .\puff-review-complete\rigs\puff-complete.rig.json --repair-big-neck --output .\puff-review-big-neck-fix
+```
+
+A segunda opção corrige apenas os troncos compartilhados Big/Big-wide;
+preserva inclusive as pilhas de quadros de crescimento já renderizadas.
+Use a primeira opção para regenerar também essas transições, caso não
+precise manter alterações específicas da coleção. Escolha o caminho
+do JSON realmente editado e uma pasta de saída que ainda não exista.
+Nenhuma das duas opções exige recompilar o jogo ou o editor.
