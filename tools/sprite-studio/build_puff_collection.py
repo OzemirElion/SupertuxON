@@ -133,6 +133,53 @@ def repair_big_neck_collection(collection):
     return changed
 
 
+
+def close_big_neck_joint(rig):
+    """Close the throat seam using the existing modular head/torso geometry.
+
+    The last opaque cream chin pixel (27,29) in the enlarged head must
+    overlap the leading cream breast pixels in the 34x33 torso. Work
+    entirely in torso-local coordinates so this holds during rotation.
+    Keep the animation's original angular and translational variation:
+    only a constant, necessary offset is added to the head per clip.
+    """
+    head=rig.part("cabeca")
+    torso=rig.part("tronco")
+    if (head.parent!="tronco" or rig.image(head).size!=(39,30)
+            or rig.image(torso).size!=(34,33)):
+        raise ValueError("Expected the modular Big Puff head (39x30) and torso (34x33)")
+    def chin(pose):
+        x,y=rotate(27.5-head.pivot_x,29.5-head.pivot_y,head.rest.angle+pose.angle)
+        return (torso.pivot_x+head.rest.x+pose.x+x,
+                torso.pivot_y+head.rest.y+pose.y+y)
+    def shift(poses):
+        points=[chin(p) for p in poses]
+        # Land the chin inside the narrow upper breast instead of merely
+        # touching its antialiased edge. A tiny horizontal correction is
+        # needed for strongly tilted (swim/slide/boost) poses only.
+        dx=min(0.0,28.0-max(x for x,y in points))
+        dy=max(0.0,6.75-min(y for x,y in points))
+        return (0.0 if abs(dx)<1e-8 else dx,0.0 if dy<1e-8 else dy)
+    dx,dy=shift([Transform()])
+    head.rest.x+=dx;head.rest.y+=dy
+    changed=int(bool(dx or dy))
+    for clip in rig.clips.values():
+        dx,dy=shift([clip.pose("cabeca",i) for i in range(clip.frames)])
+        if not (dx or dy):continue
+        keys=clip.tracks.setdefault("cabeca",{})
+        if not keys:keys[0]=Transform()
+        for index,pose in keys.items():
+            keys[index]=Transform(pose.x+dx,pose.y+dy,pose.angle,pose.opacity)
+        changed+=1
+    return changed
+
+
+def repair_big_neck_join(collection):
+    """Apply the seam repair to both articulated enlarged groups only."""
+    return sum(close_big_neck_joint(collection.rigs[name])
+               for name in ("big","big-wide"))
+
+
 def big_master(small):
     """Keep the approved Puff anatomy, lengthen the torso rather than feet."""
     rig=Rig.from_dict(small.as_dict()); rig.clips={}
@@ -266,7 +313,9 @@ def projects(master):
     c.tracks["asa-proxima"]={i:Transform(0,0,ang) for i,ang in [(0,0),(12,0),(22,47),(29,72),(36,40),(43,72),(50,40),(57,67),(69,0),(78,0)]}
     c.tracks["tronco"]={i:Transform(0,y,a) for i,y,a in [(0,0,0),(22,-.5,-2),(45,-.5,-2),(69,0,0),(78,0,0)]}
     set_blinks(c,(10,11,61,62));pin_standing_feet(big,c);big.clips[c.name]=c
-    return {"small":small,"big":big,"small-wide":wide_master(small,False),"big-wide":wide_master(big,True),"big-compact":wide_master(small,True,compact=True)}
+    rigs={"small":small,"big":big,"small-wide":wide_master(small,False),"big-wide":wide_master(big,True),"big-compact":wide_master(small,True,compact=True)}
+    for name in ("big","big-wide"):close_big_neck_joint(rigs[name])
+    return rigs
 
 def lerp(a,b,t):
     return a+(b-a)*t

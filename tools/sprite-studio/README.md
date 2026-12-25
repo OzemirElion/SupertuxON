@@ -486,3 +486,23 @@ Para testar e remover backups de overlays de testes antigos:
 A coleção mantém os sete grupos de quadros especiais, sem afirmar que
 foram convertidos em anatomia articulada. A criação de um rig traseiro
 e a conversão dos crescimentos para peças são trabalhos distintos.
+
+## Big Puff — fechar a abertura entre cabeça e tronco
+
+Com a coleção modular atual, feche o jogo e o Sprite Studio, salve
+suas alterações de rig e execute:
+
+```powershell
+.\.venv\Scripts\python.exe .\puff_parts.py --collection .\puff-current\puff-parts.rig.json --repair-neck-join --replace-current
+```
+
+O reparo aproxima o encaixe do queixo ao peito no referencial do
+tronco, usando a posição do último pixel creme opaco da cabeça.
+Adiciona apenas o deslocamento necessário à montagem e a cada
+animação, mantendo ângulos e variações originais de movimento.
+Funciona nos grupos Big e Big-wide, incluindo inclinações de natação
+e deslizamento. Os PNGs, a hitbox, o Small Puff e os quadros
+especiais pré-renderizados não são editados. A opção é idempotente,
+e valida as dimensões das peças antes de fazer o ajuste. O gerador
+de coleções novas também aplica o ajuste. Não requer recompilar
+o editor ou o jogo.

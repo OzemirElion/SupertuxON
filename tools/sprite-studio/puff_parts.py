@@ -10,7 +10,7 @@ import tempfile
 
 from rig_collection import RigCollection
 from sprite_model import SpriteDocument
-from build_puff_collection import build, SOURCE, HERE
+from build_puff_collection import build, SOURCE, HERE, repair_big_neck_join
 
 
 def safe_name(value):
@@ -147,6 +147,7 @@ def main():
     p.add_argument("--source",type=Path,default=SOURCE)
     p.add_argument("--output",type=Path,default=HERE/"puff-current")
     p.add_argument("--replace-current",action="store_true",help="Rebuild the existing canonical package from the edited PNGs or Rig JSON")
+    p.add_argument("--repair-neck-join",action="store_true",help="Close the Big Puff head/torso seam without editing PNGs or other body parts")
     p.add_argument("--clean-old",action="store_true",help="After successful consolidation, delete generated puff-review* folders in Sprite Studio")
     args=p.parse_args()
     try:
@@ -155,6 +156,8 @@ def main():
             raise ValueError("--clean-old requires the default puff-current output")
         if args.replace_current and args.output.resolve()!=HERE/"puff-current":
             raise ValueError("--replace-current requires the default puff-current output")
+        if args.repair_neck_join:
+            print(f"Big neck alignment: {repair_big_neck_join(collection)} rest/clip offsets corrected.")
         output=consolidate(args.source,args.output,collection,args.replace_current)
         if args.clean_old:cleanup_reviews(HERE,output)
     except (OSError,ValueError) as exc:p.error(str(exc))
