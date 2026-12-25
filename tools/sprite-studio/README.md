@@ -392,3 +392,18 @@ use `--exe`. Não use como pasta de teste seu perfil normal.
 O lançamento foi verificado contra o código de montagem do jogo; o
 teste automatizado valida os arquivos e a sobreposição, não a execução
 gráfica no Windows.
+
+## Exportar todas as sprites de Puff em um PNG transparente
+
+```powershell
+.\.venv\Scripts\python.exe .\export_puff_sheet.py --sprite .\puff-review-complete\puff.sprite --output .\Puff_Spritesheet_Completa.png
+```
+
+Use o .sprite que você realmente editou ou exportou, preservando todos
+os seus ajustes locais. O exportador reúne as ações diretas e espelhadas
+em uma grade transparente, sem redimensionar os quadros, e utiliza
+uma célula vazia como separador entre ações. Os clones não geram
+cópias redundantes, pois reutilizam os mesmos quadros. O PNG contém
+um índice de regiões por ação em seus metadados de texto. Use
+`--columns` para modificar o número de colunas; o arquivo de saída deve
+ser novo para evitar sobrescritas.
